@@ -148,12 +148,12 @@ def get_workflow_duration(workflow: Dict) -> Optional[int]:
     run_finished_at = progress.get("run_finished_at")
 
     duration = None
-    if run_started_at:
-        start_time = fromisoformat(run_started_at)
-        if run_finished_at:
-            end_time = fromisoformat(run_finished_at)
+    if run_finished_at:
+        end_time = fromisoformat(run_finished_at)
+        if run_started_at:
+            start_time = fromisoformat(run_started_at)
         else:
-            end_time = datetime.utcnow()
+            start_time = datetime.utcnow()
         duration = round((end_time - start_time).total_seconds())
     return duration
 
