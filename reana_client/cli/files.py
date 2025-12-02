@@ -469,7 +469,7 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                 response = delete_file(workflow, filename, access_token)
                 freed_space = 0
                 for file_ in response["deleted"]:
-                    freed_space += response["deleted"][file_]["size"]
+                    freed_space = response["deleted"][file_]["size"]
                     display_message(
                         f"File {file_} was successfully deleted.", msg_type="success"
                     )
