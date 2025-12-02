@@ -69,10 +69,10 @@ class EnvironmentValidatorBase:
         :param workflow_steps: List of dictionaries which represents different steps involved in workflow.
         :param pull: If true, attempt to pull remote environment image to perform GID/UID validation.
         """
-        self.workflow_steps = workflow_steps
+        self.workflow_steps = workflow_steps or []
         self.pull = pull
-        self.validated_images = set()
         self.messages = []
+        self.validated_images = set()
 
     def validate(self):
         """Validate REANA workflow environments."""
