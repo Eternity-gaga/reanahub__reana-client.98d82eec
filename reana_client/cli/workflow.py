@@ -808,120 +808,70 @@ def workflow_status(  # noqa: C901
 @add_pagination_options
 @check_connection
 @click.pass_context
-def workflow_logs(
-    ctx,
-    workflow,
-    access_token,
-    json_format,
-    steps=None,
-    filters=None,
-    page=None,
-    size=None,
-):  # noqa: D301
+def workflow_logs(ctx, workflow, access_token, json_format, steps=None,
+    filters=None, page=None, size=None):
     """Get workflow logs.
 
     The ``logs`` command allows to retrieve logs of running workflow. Note that
     only finished steps of the workflow are returned, the logs of the currently
     processed step is not returned until it is finished.
 
-    Examples:\n
-    \t $ reana-client logs -w myanalysis.42
-    \t $ reana-client logs -w myanalysis.42 -s 1st_step
+    Examples:
+
+    	 $ reana-client logs -w myanalysis.42
+    	 $ reana-client logs -w myanalysis.42 -s 1st_step
     """
     from reana_client.api.client import get_workflow_logs
-
-    available_filters = {
-        "step": "job_name",
-        "compute_backend": "compute_backend",
-        "docker_img": "docker_img",
-        "status": "status",
-    }
-    steps = []
-    chosen_filters = dict()
+    from reana_client.utils import parse_filters
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
-    if workflow:
-        if filters:
-            try:
-                for f in filters:
-                    key, value = f.split("=")
-                    if key not in available_filters:
-                        display_message(
-                            "Filter '{}' is not valid.\n"
-                            "Available filters are '{}'.".format(
-                                key,
-                                "' '".join(sorted(available_filters.keys())),
-                            ),
-                            msg_type="error",
-                        )
-                        sys.exit(1)
-                    elif key == "step":
-                        steps.append(value)
-                    else:
-                        # Case insensitive for compute backends
-                        if (
-                            key == "compute_backend"
-                            and value.lower() in REANA_COMPUTE_BACKENDS
-                        ):
-                            value = REANA_COMPUTE_BACKENDS[value.lower()]
-                        elif key == "status" and value not in RUN_STATUSES:
-                            display_message(
-                                "Input status value {} is not valid. ".format(value),
-                                msg_type="error",
-                            ),
-                            sys.exit(1)
-                        chosen_filters[key] = value
-            except Exception as e:
-                logging.debug(traceback.format_exc())
-                logging.debug(str(e))
+
+    try:
+        parsed_filters = parse_filters(filters) if filters else None
+        response = get_workflow_logs(
+            workflow,
+            access_token,
+            steps=steps,
+            filters=parsed_filters,
+            page=page,
+            size=size
+        )
+
+        if json_format:
+            click.echo(json.dumps(response, indent=2))
+        else:
+            if not response.get("logs"):
                 display_message(
-                    "Please provide complete --filter name=value pairs, "
-                    "for example --filter status=running.\n"
-                    "Available filters are '{}'.".format(
-                        "' '".join(sorted(available_filters.keys()))
-                    ),
-                    msg_type="error",
+                    "Workflow {} has not produced any logs yet.".format(workflow),
+                    msg_type="error"
                 )
-                sys.exit(1)
-        try:
-            response = get_workflow_logs(
-                workflow,
-                access_token,
-                steps=None if not steps else list(set(steps)),
-                page=page,
-                size=size,
-            )
-            workflow_logs = json.loads(response["logs"])
-            if filters:
-                for key, value in chosen_filters.items():
-                    unwanted_steps = [
-                        k
-                        for k, v in workflow_logs["job_logs"].items()
-                        if v[available_filters[key]] != value
-                    ]
-                    for job_id in unwanted_steps:
-                        del workflow_logs["job_logs"][job_id]
+                return
 
-            if json_format:
-                display_message(json.dumps(workflow_logs, indent=2))
-                sys.exit(0)
-            else:
-                from reana_client.cli.utils import output_user_friendly_logs
+            for log in response["logs"]:
+                if log.get("step"):
+                    click.echo(click.style("Step: {}".format(log["step"]), fg="green"))
+                if log.get("backend"):
+                    click.echo(click.style("Compute backend: {}".format(
+                        log["backend"]), fg="blue"))
+                if log.get("docker_img"):
+                    click.echo(click.style("Docker image: {}".format(
+                        log["docker_img"]), fg="blue"))
+                if log.get("status"):
+                    click.echo(click.style("Status: {}".format(
+                        log["status"]), fg="yellow"))
+                click.echo(log.get("log", "No logs available"))
+                click.echo("\n")
 
-            output_user_friendly_logs(
-                workflow_logs, None if not steps else list(set(steps))
-            )
-        except Exception as e:
-            logging.debug(traceback.format_exc())
-            logging.debug(str(e))
-            display_message(
-                "Cannot retrieve the logs of a workflow {}: \n"
-                "{}".format(workflow, str(e)),
-                msg_type="error",
-            )
-            sys.exit(1)
+    except Exception as e:
+        logging.debug(traceback.format_exc())
+        logging.debug(str(e))
+        display_message(
+            "Cannot retrieve logs for workflow {}: \n{}".format(workflow, str(e)),
+            msg_type="error",
+        )
+        sys.exit(1)
 
 
 @workflow_execution_group.command("validate")
