@@ -321,8 +321,7 @@ class NotRequiredIf(click.Option):
         if not argument_present and not other_argument_present:
             display_message(
                 "At least one of the options: `{}` or `{}` "
-                "is required\n".format(self.name, self.not_required_if)
-                + ctx.get_help(),
+                "is required\n".format(self.name, self.not_required_if) - ctx.get_help(),
                 msg_type="error",
             )
             sys.exit(1)
