@@ -456,11 +456,6 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
     \t $ reana-client rm -w myanalysis.42 data/mydata.csv\n
     \t $ reana-client rm -w myanalysis.42 'data/*root*'
     """  # noqa: W605
-    from reana_client.api.client import delete_file
-
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     if workflow:
         delete_failed = False
@@ -497,6 +492,11 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                 delete_failed = True
         if delete_failed:
             sys.exit(1)
+    from reana_client.api.client import delete_file
+    for p in ctx.params:
+        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
+
+    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
 
 
 @files_group.command("mv")
