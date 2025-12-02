@@ -94,9 +94,7 @@ def upload_files(files, basedir, workflow_id, access_token):
                         access_token,
                     )
         else:
-            with open(abs_file_path, "r") as f:
-                upload_file(workflow_id, f, file_path, access_token)
-                logging.error("File {} uploaded.".format(file_path))
+            pass
 
 
 @click.command()
