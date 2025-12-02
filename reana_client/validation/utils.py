@@ -106,12 +106,12 @@ def validate_input_parameters(live_parameters, original_parameters):
     return live_parameters
 
 
-def validate_workflow_name_parameter(
-    ctx: click.core.Context, _: click.core.Option, workflow_name: str
-) -> Union[str, NoReturn]:
+def validate_workflow_name_parameter(ctx: click.core.Context, _: click.core
+    .Option, workflow_name: str) ->Union[str, NoReturn]:
     """Validate workflow name parameter."""
     try:
-        return validate_workflow_name(workflow_name)
-    except ValueError as e:
-        display_message(str(e), msg_type="error")
+        validate_workflow_name(workflow_name)
+        return workflow_name
+    except REANAValidationError as e:
+        display_message(e.message, msg_type="error")
         sys.exit(1)
