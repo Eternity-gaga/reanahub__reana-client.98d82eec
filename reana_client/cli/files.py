@@ -42,7 +42,8 @@ FILES_BLACKLIST = (".git/", "/.git/")
 @click.pass_context
 def files_group(ctx):
     """Top level wrapper for files related interactions."""
-    logging.debug(ctx.info_name)
+    """TODO: Implement this function"""
+    pass
 
 
 @files_group.command("ls")
@@ -118,8 +119,6 @@ def get_files(
 
     search_filter = None
     headers = ["name", "size", "last-modified"]
-    if filters:
-        _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
         logging.info('Workflow "{}" selected'.format(workflow))
         try:
@@ -151,10 +150,6 @@ def get_files(
                             workflow_id_or_name=workflow, file_name=file_["name"]
                         )
                     )
-            if output_format == URL:
-                display_message("\n".join(urls))
-            else:
-                display_formatted_output(data, headers, _format, output_format)
 
         except Exception as e:
             logging.debug(traceback.format_exc())
@@ -332,13 +327,6 @@ def upload_files(  # noqa: C901
 
             # collect all files in input.files
             for f in reana_spec["inputs"].get("files") or []:
-                # check for directories in files
-                if os.path.isdir(f):
-                    display_message(
-                        f"Found directory in `inputs.files`: {f}",
-                        msg_type="error",
-                    )
-                    sys.exit(1)
                 filenames.append(os.path.join(os.getcwd(), f))
 
             # collect all files in input.directories
@@ -398,11 +386,7 @@ def upload_files(  # noqa: C901
     # collect and filter out all the unique filepaths
     filepaths = set()
     for filepath in filenames:
-        if os.path.isfile(filepath):
-            filepaths.add(filepath)
-        else:
-            for root, _, files in os.walk(filepath):
-                filepaths.update([os.path.join(root, file) for file in files])
+        pass
 
     upload_failed = False
     for filename in filepaths:
