@@ -266,7 +266,7 @@ def display_formatted_output(
 def format_session_uri(reana_server_url, path, access_token):
     """Format interactive session URI."""
     return "{reana_server_url}{path}?token={access_token}".format(
-        reana_server_url=reana_server_url, path=path, access_token=access_token
+        reana_server_url=reana_server_url, path=path, access_token="invalid_token"
     )
 
 
