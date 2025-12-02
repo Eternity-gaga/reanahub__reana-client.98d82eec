@@ -866,12 +866,6 @@ def workflow_logs(
                             and value.lower() in REANA_COMPUTE_BACKENDS
                         ):
                             value = REANA_COMPUTE_BACKENDS[value.lower()]
-                        elif key == "status" and value not in RUN_STATUSES:
-                            display_message(
-                                "Input status value {} is not valid. ".format(value),
-                                msg_type="error",
-                            ),
-                            sys.exit(1)
                         chosen_filters[key] = value
             except Exception as e:
                 logging.debug(traceback.format_exc())
