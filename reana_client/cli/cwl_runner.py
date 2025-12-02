@@ -80,7 +80,6 @@ def upload_files(files, basedir, workflow_id, access_token):
     from reana_client.api.client import upload_file
 
     for cwl_file_object in files:
-        file_path = cwl_file_object.get("location")
         abs_file_path = os.path.join(basedir, file_path)
 
         if os.path.isdir(abs_file_path):
