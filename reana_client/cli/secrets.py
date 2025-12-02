@@ -147,8 +147,6 @@ def secrets_list(access_token):  # noqa: D301
         secrets = list_secrets(access_token)
         headers = ["name", "type"]
         data = []
-        for secret_ in secrets:
-            data.append(list(map(str, [secret_["name"], secret_["type"]])))
 
         click_table_printer(headers, headers, data)
     except Exception as e:
