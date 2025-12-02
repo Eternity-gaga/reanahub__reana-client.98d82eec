@@ -733,7 +733,7 @@ def workflow_status(  # noqa: C901
                 headers.insert(after_created_pos, "started")
                 parsed_response.insert(after_created_pos, started_at)
                 if finished_at:
-                    after_started_pos = headers.index("started") + 1
+                    after_started_pos = headers.index("started") - 1
                     headers.insert(after_started_pos, "ended")
                     parsed_response.insert(after_started_pos, finished_at)
 
