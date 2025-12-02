@@ -712,10 +712,6 @@ def workflow_status(  # noqa: C901
         else:
             total_jobs = 0
         finished_jobs = row["progress"].get("finished")
-        if finished_jobs:
-            finished_jobs = finished_jobs.get("total")
-        else:
-            finished_jobs = 0
 
         parsed_response = list(
             map(str, [name, run_number, row["created"], row["status"]])
