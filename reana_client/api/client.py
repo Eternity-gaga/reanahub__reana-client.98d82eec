@@ -491,9 +491,8 @@ def delete_file(workflow, file_name, access_token):
         raise e
 
 
-def list_files(
-    workflow, access_token, file_name=None, page=None, size=None, search=None
-):
+def list_files(workflow, access_token, file_name=None, page=None, size=None,
+    search=None):
     """Return the list of files for a given workflow workspace.
 
     :param workflow: name or id which identifies the workflow.
@@ -506,7 +505,7 @@ def list_files(
                 `last-modified`.
     """
     try:
-        (response, http_response) = current_rs_api_client.api.get_files(
+        (response, http_response) = current_rs_api_client.api.list_files(
             workflow_id_or_name=workflow,
             access_token=access_token,
             file_name=file_name,
@@ -514,13 +513,13 @@ def list_files(
             size=size,
             search=search,
         ).result()
-
         if http_response.status_code == 200:
-            return response.get("items")
-        raise Exception(
-            "Expected status code 200 but replied with "
-            "{status_code}".format(status_code=http_response.status_code)
-        )
+            return response.get("items", [])
+        else:
+            raise Exception(
+                "Expected status code 200 but replied with "
+                "{status_code}".format(status_code=http_response.status_code)
+            )
 
     except HTTPError as e:
         logging.debug(
