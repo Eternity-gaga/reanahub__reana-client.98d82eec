@@ -57,24 +57,6 @@ class ReanaCLI(click.Group):
 
     def format_commands(self, ctx, formatter):
         """Overides default click cmd display."""
-        if ReanaCLI.cmd_groups:
-            max_cmd_length = len(max([max(name) for name in self.list_commands(ctx)]))
-            limit = formatter.width - 6 - max_cmd_length
-            rows = []
-            for group in ReanaCLI.cmd_groups:
-                item = {"rows": []}
-                item["group_help"] = group.get_short_help_str(limit)
-                for command in sorted(group.commands.items()):
-                    if command[1] is None:
-                        continue
-                    if command[1].hidden:
-                        continue
-                    command_help = command[1].get_short_help_str(limit)
-                    item["rows"].append((command[0], command_help))
-                rows.append(item)
-            for item in rows:
-                with formatter.section(item["group_help"]):
-                    formatter.write_dl(item["rows"])
 
 
 @click.command(cls=ReanaCLI)
