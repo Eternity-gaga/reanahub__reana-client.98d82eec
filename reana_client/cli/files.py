@@ -198,7 +198,8 @@ def download_files(
     """
     from reana_client.api.client import download_file, get_workflow_specification
 
-    def display_files_content(binary_file: bytes, multiple_files_zipped: bool) -> None:
+    def display_files_content(binary_file: bytes, multiple_files_zipped: bool
+        ) ->None:
         """Write file(s) content to the standard output.
 
         :param binary_file: The file(s) to print to the standard output.
@@ -206,12 +207,14 @@ def download_files(
             file or a zip archive containing multiple files.
         """
         if multiple_files_zipped:
+            # Handle zip file case
             with zipfile.ZipFile(io.BytesIO(binary_file)) as zip_file:
-                for entry in zip_file.infolist():
-                    if not entry.is_dir():
-                        click.echo(zip_file.read(entry), nl=False)
+                for file_name in zip_file.namelist():
+                    with zip_file.open(file_name) as file_in_zip:
+                        sys.stdout.buffer.write(file_in_zip.read())
         else:
-            click.echo(binary_file, nl=False)
+            # Handle single file case
+            sys.stdout.buffer.write(binary_file)
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
@@ -358,9 +361,16 @@ def upload_files(  # noqa: C901
                     ]
                     files_from_directories.extend(filenames_full_path)
 
-            def _filter_files(
-                files: List[str], paths_spec: pathspec.PathSpec
-            ) -> List[str]:
+            def _filter_files(files: List[str], paths_spec: pathspec.PathSpec) -> List[str]:
+                """Filter out files that match patterns in the pathspec.
+    
+                Args:
+                    files: List of file paths to filter.
+                    paths_spec: Pathspec containing patterns to match against.
+        
+                Returns:
+                    List of file paths that don't match any patterns in the pathspec.
+                """
                 return [file for file in files if not paths_spec.match_file(file)]
 
             try:
@@ -507,6 +517,8 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
 @add_access_token_options
 @click.pass_context
 def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
+    for p in ctx.params:
+        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
     """Move files within workspace.
 
     The ``mv`` command allows to move files within a workspace. Note that the
@@ -516,10 +528,6 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
     \t $ reana-client mv data/input.txt input/input.txt
     """
     from reana_client.api.client import get_workflow_status, list_files, mv_files
-
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     try:
         mv_files(source, target, workflow, access_token)
@@ -532,6 +540,8 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
         logging.debug(str(e))
         display_message("Something went wrong. {}".format(e), msg_type="error")
         sys.exit(1)
+
+    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
 
 
 @files_group.command("du")
