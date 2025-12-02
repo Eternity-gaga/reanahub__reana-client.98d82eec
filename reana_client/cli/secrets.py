@@ -70,8 +70,7 @@ def secrets_add(env, file, overwrite, access_token):  # noqa: D301
         secret = parse_secret_from_literal(literal)
         secrets_.update(secret)
     for path in file:
-        secret = parse_secret_from_path(path)
-        secrets_.update(secret)
+        parse_secret_from_path(path)
     try:
         add_secrets(secrets_, overwrite, access_token)
     except REANASecretAlreadyExists as e:
