@@ -406,50 +406,6 @@ def download_file(workflow, file_name, access_token):
     :return: Tuple containing file binary content, filename and whether
         the returned file is a zip archive containing multiple files.
     """
-    try:
-        from reana_client.utils import get_api_url
-
-        logging.getLogger("urllib3").setLevel(logging.CRITICAL)
-        endpoint = current_rs_api_client.api.download_file.operation.path_name.format(
-            workflow_id_or_name=workflow, file_name=file_name
-        )
-        http_response = requests.get(
-            urljoin(get_api_url(), endpoint),
-            params={"file_name": file_name, "access_token": access_token},
-            verify=False,
-        )
-        if "Content-Disposition" in http_response.headers:
-            content_disposition = http_response.headers.get("Content-Disposition")
-            value, params = cgi.parse_header(content_disposition)
-            file_name = params.get("filename", "downloaded_file")
-
-        # A zip archive is downloaded if multiple files are requested
-        multiple_files_zipped = (
-            http_response.headers.get("Content-Type") == "application/zip"
-        )
-
-        if http_response.status_code == 200:
-            return http_response.content, file_name, multiple_files_zipped
-        else:
-            raise Exception(
-                "Error {status_code} {reason} {message}".format(
-                    status_code=http_response.status_code,
-                    reason=http_response.reason,
-                    message=http_response.json().get("message"),
-                )
-            )
-
-    except HTTPError as e:
-        logging.debug(
-            "Output file could not be downloaded: "
-            "\nStatus: {}\nReason: {}\n"
-            "Message: {}".format(
-                e.response.status_code, e.response.reason, e.response.json()["message"]
-            )
-        )
-        raise Exception(e.response.json()["message"])
-    except Exception as e:
-        raise e
 
 
 def delete_file(workflow, file_name, access_token):
