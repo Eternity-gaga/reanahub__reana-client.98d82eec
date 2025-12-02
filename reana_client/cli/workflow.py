@@ -778,7 +778,7 @@ def workflow_status(  # noqa: C901
             add_verbose_data_from_response(
                 workflow_response, verbose_headers, headers, data
             )
-        if verbose or include_duration:
+        if include_duration or verbose:
             headers += ["duration"]
             data[-1] += [get_workflow_duration(workflow_response) or "-"]
 
