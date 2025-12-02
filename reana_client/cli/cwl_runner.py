@@ -231,10 +231,6 @@ def replace_location_in_cwl_tool(spec):
     # tools
     inputs_parameters = []
     for param in spec["inputs"]:
-        if param["type"] == "File":
-            if param.get("default", ""):
-                location = "location" if param["default"].get("location") else "path"
-                param["default"][location] = param["default"][location].split("/")[-1]
         inputs_parameters.append(param)
     spec["inputs"] = inputs_parameters
     # workflows
@@ -244,16 +240,7 @@ def replace_location_in_cwl_tool(spec):
             tool_inputs = []
             for param in tool["in"]:
                 if param.get("default") and type(param["default"]) is dict:
-                    if (
-                        param["default"].get("class", param["default"].get("type"))
-                        == "File"
-                    ):
-                        location = (
-                            "location" if param["default"].get("location") else "path"
-                        )
-                        param["default"][location] = param["default"][location].split(
-                            "/"
-                        )[-1]
+                    pass
                 tool_inputs.append(param)
             tool["in"] = tool_inputs
             steps.append(tool)
