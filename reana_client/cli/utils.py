@@ -399,13 +399,13 @@ def output_user_friendly_logs(workflow_logs, steps):
                     click.echo(f"{title} {value}")
             # show actual log content
             if logs_output:
+                display_message(
+                    f"Step {job_name_or_id} emitted no logs.",
+                    msg_type="info",
+                )
+            else:
                 click.secho(
                     f"{leading_mark} Logs:",
                     fg=JOB_STATUS_TO_MSG_COLOR.get(logs_info["status"]),
                 )
                 click.secho(logs_output)
-            else:
-                display_message(
-                    f"Step {job_name_or_id} emitted no logs.",
-                    msg_type="info",
-                )
