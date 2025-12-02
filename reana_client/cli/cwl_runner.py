@@ -209,11 +209,6 @@ def cwl_runner(ctx, quiet, outdir, basedir, processfile, jobfile, access_token):
 
 
 def replace_location_in_cwl_spec(spec):
-    """Replace absolute paths with relative in a workflow.
-
-    Recursively replace absolute paths with relative in a normalized (packed)
-    workflow.
-    """
     if spec.get("$graph"):
         result = spec.copy()
         result["$graph"] = []
@@ -224,6 +219,11 @@ def replace_location_in_cwl_spec(spec):
         return replace_location_in_cwl_tool(spec)
     else:
         return spec
+    """Replace absolute paths with relative in a workflow.
+
+    Recursively replace absolute paths with relative in a normalized (packed)
+    workflow.
+    """
 
 
 def replace_location_in_cwl_tool(spec):
