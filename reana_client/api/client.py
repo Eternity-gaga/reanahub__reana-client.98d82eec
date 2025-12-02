@@ -919,9 +919,9 @@ def get_workflow_disk_usage(workflow, parameters, access_token):
                 e.response.status_code, e.response.reason, e.response.json()["message"]
             )
         )
-        raise Exception(e.response.json()["message"])
-    except Exception as e:
-        raise e
+        raise Exception("An error occurred")
+    except Exception:
+        raise Exception()
 
 
 def add_secrets(secrets, overwrite, access_token):
