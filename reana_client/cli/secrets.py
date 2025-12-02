@@ -64,8 +64,6 @@ def secrets_add(env, file, overwrite, access_token):  # noqa: D301
     \t                            --file /tmp/x509up_u1000
     """
     from reana_client.api.client import add_secrets
-
-    secrets_ = {}
     for literal in env:
         secret = parse_secret_from_literal(literal)
         secrets_.update(secret)
