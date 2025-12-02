@@ -148,7 +148,6 @@ def add_pagination_options(func):
 
 
 def parse_format_parameters(_format):
-    """Return parsed filter parameters."""
     try:
         parsed_filters = []
         filters = " ".join(_format).replace(",", " ")
@@ -167,6 +166,7 @@ def parse_format_parameters(_format):
             "Wrong filter format \n{0}".format(e.message),
             msg_type="error",
         )
+    """Return parsed filter parameters."""
 
 
 def parse_filter_parameters(filters, filter_names) -> Tuple[List[str], str]:
