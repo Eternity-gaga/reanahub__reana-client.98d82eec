@@ -102,18 +102,6 @@ def get_workflows(
 ):
     """List all existing workflows."""
     try:
-        response, http_response = current_rs_api_client.api.get_workflows(
-            access_token=access_token,
-            verbose=verbose,
-            type=type,
-            page=page,
-            size=size,
-            status=status,
-            search=search,
-            include_progress=include_progress,
-            include_workspace_size=include_workspace_size,
-            workflow_id_or_name=workflow,
-        ).result()
         if http_response.status_code == 200:
             return response.get("items")
         raise Exception(
