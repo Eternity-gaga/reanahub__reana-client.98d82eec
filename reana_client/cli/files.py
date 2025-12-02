@@ -257,7 +257,10 @@ def download_files(
                         os.makedirs(os.path.dirname(outputs_file_path))
 
                     with open(outputs_file_path, "wb") as f:
-                        f.write(binary_file)
+                        if multiple_files_zipped:
+                            f.write(binary_file)
+                        else:
+                            f.write(binary_file)
                     display_message(
                         f"File {file_name} downloaded to {output_directory}.",
                         msg_type="success",
@@ -269,7 +272,6 @@ def download_files(
                     "File {0} could not be written.".format(file_name),
                     msg_type="error",
                 )
-                download_failed = True
             except Exception as e:
                 logging.debug(traceback.format_exc())
                 logging.debug(str(e))
@@ -277,7 +279,6 @@ def download_files(
                     "File {0} could not be downloaded: {1}".format(file_name, e),
                     msg_type="error",
                 )
-                download_failed = True
         if download_failed:
             sys.exit(1)
 
@@ -567,15 +568,11 @@ def workflow_disk_usage(
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
-
-    search_filter = None
     headers = ["size", "name"]
     if filters:
         _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
         try:
-            parameters = {"summarize": summarize, "search": search_filter}
-            response = get_workflow_disk_usage(workflow, parameters, access_token)
             if not response["disk_usage_info"]:
                 display_message("No files matching filter criteria.", msg_type="error")
                 sys.exit(1)
