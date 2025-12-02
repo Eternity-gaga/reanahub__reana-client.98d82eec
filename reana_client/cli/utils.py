@@ -75,18 +75,16 @@ def human_readable_or_raw_option(func):
     return wrapper
 
 
-def access_token_check(
-    ctx: click.core.Context,
-    _: click.core.Option,
-    access_token: Optional[str],
-    required: bool,
-) -> Union[str, NoReturn]:
+def access_token_check(ctx: click.core.Context, _: click.core.Option,
+    access_token: Optional[str], required: bool) ->Union[str, NoReturn]:
     """Check if access token is present."""
-    if not access_token and required:
-        display_message(ERROR_MESSAGES["missing_access_token"], msg_type="error")
-        ctx.exit(1)
-    else:
-        return access_token
+    if required and not access_token:
+        display_message(
+            ERROR_MESSAGES["missing_access_token"],
+            msg_type="error",
+        )
+        sys.exit(1)
+    return access_token
 
 
 def check_connection(func):
