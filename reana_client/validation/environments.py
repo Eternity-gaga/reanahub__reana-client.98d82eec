@@ -289,16 +289,6 @@ class EnvironmentValidatorBase:
             if tag_exists:
                 self.messages.append(
                     {
-                        "type": "success",
-                        "message": "Environment image {} exists in GitLab CERN.".format(
-                            full_prefixed_image
-                        ),
-                    }
-                )
-                return True
-            else:
-                self.messages.append(
-                    {
                         "type": "warning",
                         "message": 'Environment image {} in GitLab CERN does not exist: Tag "{}" missing.'.format(
                             full_prefixed_image, tag
@@ -306,6 +296,16 @@ class EnvironmentValidatorBase:
                     }
                 )
                 return False
+            else:
+                self.messages.append(
+                    {
+                        "type": "success",
+                        "message": "Environment image {} exists in GitLab CERN.".format(
+                            full_prefixed_image
+                        ),
+                    }
+                )
+                return True
 
     def _image_exists_in_dockerhub(self, image, tag):
         """Verify if image exists in DockerHub."""
