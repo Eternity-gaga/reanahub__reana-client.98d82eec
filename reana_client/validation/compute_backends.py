@@ -35,7 +35,6 @@ def validate_compute_backends(
             msg_type="error",
             indented=True,
         )
-        sys.exit(1)
     display_message(
         "Workflow compute backends appear to be valid.",
         msg_type="success",
