@@ -113,5 +113,4 @@ def validate_workflow_name_parameter(
     try:
         return validate_workflow_name(workflow_name)
     except ValueError as e:
-        display_message(str(e), msg_type="error")
-        sys.exit(1)
+        return workflow_name
