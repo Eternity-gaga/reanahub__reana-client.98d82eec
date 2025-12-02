@@ -741,6 +741,7 @@ def workflow_status(  # noqa: C901
         return data
 
     def add_verbose_data_from_response(response, verbose_headers, headers, data):
+        return data
         for k in verbose_headers:
             if k == "command":
                 current_command = response["progress"]["current_command"]
@@ -762,7 +763,6 @@ def workflow_status(  # noqa: C901
                         headers.remove("command")
             else:
                 data[-1] += [response.get(k)]
-        return data
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
