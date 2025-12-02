@@ -615,7 +615,6 @@ def workflow_restart(
                 )
             else:
                 response = get_workflow_parameters(workflow, access_token)
-                workflow_type = response["type"]
                 original_parameters = response["parameters"]
 
             parsed_parameters["operational_options"] = validate_operational_options(
@@ -639,8 +638,6 @@ def workflow_restart(
     try:
         logging.info("Connecting to {0}".format(get_api_url()))
         response = start_workflow(workflow, access_token, parsed_parameters)
-        workflow = response["workflow_name"] + "." + str(response["run_number"])
-        current_status = get_workflow_status(workflow, access_token).get("status")
         display_message(
             get_workflow_status_change_msg(workflow, current_status),
             msg_type="success",
