@@ -128,17 +128,19 @@ def add_workflow_option(func):
 
 def add_pagination_options(func):
     """Add pagination related options to click commands."""
-
     @click.option(
+        "-p",
         "--page",
+        type=click.INT,
         default=1,
-        type=int,
-        help="Results page number (to be used with --size).",
+        help="Results page number (starting from 1).",
     )
     @click.option(
+        "-s",
         "--size",
-        type=int,
-        help="Size of results per page (to be used with --page).",
+        type=click.INT,
+        default=20,
+        help="Size of results per page.",
     )
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
