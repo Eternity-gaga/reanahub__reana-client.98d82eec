@@ -424,49 +424,27 @@ class EnvironmentValidatorYadage(EnvironmentValidatorBase):
 
     def _extract_steps_environments(self):
         """Extract environments yadage workflow steps."""
-
-        def traverse_yadage_workflow(stages):
-            environments = []
-            for stage in stages:
-                if "workflow" in stage["scheduler"]:
-                    nested_stages = stage["scheduler"]["workflow"].get("stages", {})
-                    environments += traverse_yadage_workflow(nested_stages)
-                else:
-                    environments.append(stage["scheduler"]["step"]["environment"])
-            return environments
-
-        return traverse_yadage_workflow(self.workflow_steps)
+        environments = []
+        for stage in self.workflow_steps:
+            if "scheduler" in stage:
+                scheduler = stage["scheduler"]
+                if "step" in scheduler:
+                    step = scheduler["step"]
+                    if "environment" in step:
+                        environments.append(step["environment"])
+                if "workflow" in scheduler:
+                    nested_stages = scheduler["workflow"].get("stages", [])
+                    nested_validator = EnvironmentValidatorYadage(
+                        workflow_steps=nested_stages, pull=self.pull
+                    )
+                    environments.extend(nested_validator._extract_steps_environments())
+        return environments
 
     def validate_environment(self):
         """Validate environments in REANA yadage workflow."""
-
-        def _check_environment(environment):
-            image = "{}{}".format(
-                environment["image"],
-                ":{}".format(environment["imagetag"])
-                if "imagetag" in environment
-                else "",
-            )
-            k8s_uid = next(
-                (
-                    resource["kubernetes_uid"]
-                    for resource in environment.get("resources", [])
-                    if "kubernetes_uid" in resource
-                ),
-                None,
-            )
-            self._validate_environment_image(image, kubernetes_uid=k8s_uid)
-
-        steps_environments = self._extract_steps_environments()
-        for environment in steps_environments:
-            if environment["environment_type"] != "docker-encapsulated":
-                raise EnvironmentValidationError(
-                    'The only Yadage environment type supported is "docker-encapsulated". Found "{}".'.format(
-                        environment["environment_type"]
-                    )
-                )
-            else:
-                _check_environment(environment)
+        environments = self._extract_steps_environments()
+        for image in environments:
+            self._validate_environment_image(image)
 
 
 class EnvironmentValidatorCWL(EnvironmentValidatorBase):
