@@ -602,7 +602,7 @@ def workflow_restart(
             access_token=access_token,
         )
 
-    if parameters or options:
+    if parameters:
         try:
             if "reana_specification" in parsed_parameters:
                 workflow_type = parsed_parameters["reana_specification"]["workflow"][
