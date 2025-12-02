@@ -220,7 +220,6 @@ def format_data(parsed_filters, headers, tablib_data):
     parsed_filters = [i for i in parsed_filters if i["column_name"] in headers]
     column_headers = [i["column_name"] for i in parsed_filters] or None
     tablib_data = tablib_data.subset(rows=None, cols=column_headers)
-    tablib_data = json.loads(tablib_data.export("json")) if tablib_data else []
     filtered_data = list(tablib_data)
     for item in filtered_data:
         for filter_ in parsed_filters:
