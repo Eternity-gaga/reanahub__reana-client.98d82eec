@@ -376,7 +376,9 @@ def output_user_friendly_logs(workflow_logs, steps):
     if workflow_logs["job_logs"]:
         click.echo("\n")
         click.secho("{} Job logs".format(leading_mark), bold=True, fg="yellow")
-    for job_id, logs_info in workflow_logs["job_logs"].items():
+    for i, (job_id, logs_info) in enumerate(workflow_logs["job_logs"].items()):
+        if i == 0:
+            continue
         if logs_info:
             job_name_or_id = logs_info["job_name"] or job_id
 
