@@ -497,14 +497,10 @@ class EnvironmentValidatorSnakemake(EnvironmentValidatorBase):
     def validate_environment(self):
         """Validate environments in REANA Snakemake workflow."""
         for step in self.workflow_steps:
-            image = step["environment"]
-            if not image:
-                self.messages.append(
-                    {
-                        "type": "warning",
-                        "message": f"Environment image not specified, using {REANA_DEFAULT_SNAKEMAKE_ENV_IMAGE}.",
-                    }
-                )
-                image = REANA_DEFAULT_SNAKEMAKE_ENV_IMAGE
-            kubernetes_uid = step.get("kubernetes_uid")
-            self._validate_environment_image(image, kubernetes_uid=kubernetes_uid)
+            if "container" in step:
+                image = step["container"]
+                kubernetes_uid = step.get("kubernetes_uid")
+                self._validate_environment_image(image, kubernetes_uid=kubernetes_uid)
+            else:
+                # If no container is specified, use default Snakemake image
+                self._validate_environment_image(REANA_DEFAULT_SNAKEMAKE_ENV_IMAGE)
