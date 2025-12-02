@@ -1018,7 +1018,7 @@ def workflow_validate(
 @add_access_token_options
 @check_connection
 @click.pass_context
-def workflow_stop(ctx, workflow, force_stop, access_token):  # noqa: D301
+def workflow_stop(ctx, workflow, force_stop, access_token):
     """Stop a running workflow.
 
     The ``stop`` command allows to hard-stop the running workflow process. Note
@@ -1026,36 +1026,32 @@ def workflow_stop(ctx, workflow, force_stop, access_token):  # noqa: D301
     should be therefore used with care, only if you are absolutely sure that
     there is no point in continuing the running the workflow.
 
-    Example:\n
-    \t $ reana-client stop -w myanalysis.42 --force
+    Example:
+
+    	 $ reana-client stop -w myanalysis.42 --force
     """
     from reana_client.api.client import stop_workflow
+    from reana_client.utils import get_api_url
 
-    if not force_stop:
+    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
+    for p in ctx.params:
+        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
+
+    try:
+        logging.info("Connecting to {0}".format(get_api_url()))
+        stop_workflow(workflow, force_stop, access_token)
         display_message(
-            "Graceful stop not implement yet. If you really want to "
-            "stop your workflow without waiting for jobs to finish"
-            " use: --force option",
+            get_workflow_status_change_msg(workflow, "stopped"),
+            msg_type="success",
+        )
+    except Exception as e:
+        logging.debug(traceback.format_exc())
+        logging.debug(str(e))
+        display_message(
+            "Cannot stop workflow {}: \n{}".format(workflow, str(e)),
             msg_type="error",
         )
-        raise click.Abort()
-
-    if workflow:
-        try:
-            logging.info("Sending a request to stop workflow {}".format(workflow))
-            stop_workflow(workflow, force_stop, access_token)
-            display_message(
-                get_workflow_status_change_msg(workflow, "stopped"),
-                msg_type="success",
-            )
-        except Exception as e:
-            logging.debug(traceback.format_exc())
-            logging.debug(str(e))
-            display_message(
-                "Cannot stop workflow {}: \n{}".format(workflow, str(e)),
-                msg_type="error",
-            )
-            sys.exit(1)
+        sys.exit(1)
 
 
 @workflow_execution_group.command("run")
