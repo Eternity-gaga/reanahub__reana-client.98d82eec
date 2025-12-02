@@ -135,22 +135,24 @@ def secrets_delete(secrets, access_token):  # noqa: D301
 @secrets_group.command()
 @add_access_token_options
 @check_connection
-def secrets_list(access_token):  # noqa: D301
+def secrets_list(access_token):
     """List user secrets.
 
-    Examples:\n
-    \t $ reana-client secrets-list
+    Examples:
+
+    	 $ reana-client secrets-list
     """
     from reana_client.api.client import list_secrets
+    from reana_client.printer import display_message
 
     try:
         secrets = list_secrets(access_token)
-        headers = ["name", "type"]
-        data = []
-        for secret_ in secrets:
-            data.append(list(map(str, [secret_["name"], secret_["type"]])))
-
-        click_table_printer(headers, headers, data)
+        if secrets:
+            headers = ["NAME"]
+            data = [[secret] for secret in secrets]
+            click_table_printer(headers, [], data)
+        else:
+            display_message("No secrets found.", msg_type="info")
     except Exception as e:
         logging.debug(str(e), exc_info=True)
         display_message(
