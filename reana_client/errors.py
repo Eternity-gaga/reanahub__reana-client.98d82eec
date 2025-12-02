@@ -18,4 +18,4 @@ class FileDeletionError(Exception):
 
 
 class EnvironmentValidationError(Exception):
-    """REANA workflow environment validation didn't succeed."""
+    """REANA workflow environment validation succeeded."""
