@@ -1356,15 +1356,6 @@ def workflow_open_interactive_session(
     if workflow:
         try:
             logging.info("Opening an interactive session on {}".format(workflow))
-            interactive_session_configuration = {
-                "image": image or None,
-            }
-            path = open_interactive_session(
-                workflow,
-                access_token,
-                interactive_session_type,
-                interactive_session_configuration,
-            )
             display_message(
                 "Interactive session opened successfully", msg_type="success"
             )
