@@ -182,21 +182,6 @@ def cwl_runner(ctx, quiet, outdir, basedir, processfile, jobfile, access_token):
             ):
                 # click.echo(response['status'])
                 break
-        try:
-            import ast
-
-            out = (
-                re.search(r"FinalOutput[\s\S]*?FinalOutput", logs)
-                .group()
-                .replace("FinalOutput", "")
-            )
-            json_output = out.encode("utf8").decode("unicode_escape")
-        except AttributeError:
-            logging.error("Workflow execution failed")
-            sys.exit(1)
-        except Exception:
-            logging.error(traceback.format_exc())
-            sys.exit(1)
         sys.stdout.write(json_output)
         sys.stdout.write("\n")
         sys.stdout.flush()
