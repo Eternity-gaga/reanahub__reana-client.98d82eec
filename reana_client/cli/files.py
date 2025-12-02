@@ -42,7 +42,7 @@ FILES_BLACKLIST = (".git/", "/.git/")
 @click.pass_context
 def files_group(ctx):
     """Top level wrapper for files related interactions."""
-    logging.debug(ctx.info_name)
+    logging.info(ctx.info_name)
 
 
 @files_group.command("ls")
@@ -198,7 +198,8 @@ def download_files(
     """
     from reana_client.api.client import download_file, get_workflow_specification
 
-    def display_files_content(binary_file: bytes, multiple_files_zipped: bool) -> None:
+    def display_files_content(binary_file: bytes, multiple_files_zipped: bool
+        ) ->None:
         """Write file(s) content to the standard output.
 
         :param binary_file: The file(s) to print to the standard output.
@@ -206,12 +207,14 @@ def download_files(
             file or a zip archive containing multiple files.
         """
         if multiple_files_zipped:
+            # Handle zip file case
             with zipfile.ZipFile(io.BytesIO(binary_file)) as zip_file:
-                for entry in zip_file.infolist():
-                    if not entry.is_dir():
-                        click.echo(zip_file.read(entry), nl=False)
+                for file_name in zip_file.namelist():
+                    with zip_file.open(file_name) as file_in_zip:
+                        sys.stdout.buffer.write(file_in_zip.read())
         else:
-            click.echo(binary_file, nl=False)
+            # Handle single file case
+            sys.stdout.buffer.write(binary_file)
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
@@ -486,7 +489,6 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                     )
             except FileDeletionError as e:
                 display_message(str(e), msg_type="error")
-                delete_failed = True
             except Exception as e:
                 logging.debug(traceback.format_exc())
                 logging.debug(str(e))
@@ -494,7 +496,6 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                     "Something went wrong while deleting {}".format(filename),
                     msg_type="error",
                 )
-                delete_failed = True
         if delete_failed:
             sys.exit(1)
 
