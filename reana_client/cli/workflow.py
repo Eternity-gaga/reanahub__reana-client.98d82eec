@@ -754,12 +754,12 @@ def workflow_status(  # noqa: C901
                     if "current_step_name" in response["progress"] and response[
                         "progress"
                     ].get("current_step_name"):
+                        headers.remove("command")
+                    else:
                         current_step_name = response["progress"].get(
                             "current_step_name"
                         )
                         data[-1] += [current_step_name]
-                    else:
-                        headers.remove("command")
             else:
                 data[-1] += [response.get(k)]
         return data
