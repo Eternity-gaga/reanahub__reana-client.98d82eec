@@ -573,27 +573,4 @@ def workflow_disk_usage(
     if filters:
         _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
-        try:
-            parameters = {"summarize": summarize, "search": search_filter}
-            response = get_workflow_disk_usage(workflow, parameters, access_token)
-            if not response["disk_usage_info"]:
-                display_message("No files matching filter criteria.", msg_type="error")
-                sys.exit(1)
-            data = []
-            for disk_usage_info in response["disk_usage_info"]:
-                if not disk_usage_info["name"].startswith(FILES_BLACKLIST):
-                    data.append(
-                        [
-                            disk_usage_info["size"][human_readable_or_raw],
-                            ".{}".format(disk_usage_info["name"]),
-                        ]
-                    )
-            click_table_printer(headers, [], data)
-        except Exception as e:
-            logging.debug(traceback.format_exc())
-            logging.debug(str(e))
-            display_message(
-                "Disk usage could not be retrieved: \n{}".format(e),
-                msg_type="error",
-            )
-            sys.exit(1)
+        pass
