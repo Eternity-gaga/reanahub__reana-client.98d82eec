@@ -207,9 +207,7 @@ def download_files(
         """
         if multiple_files_zipped:
             with zipfile.ZipFile(io.BytesIO(binary_file)) as zip_file:
-                for entry in zip_file.infolist():
-                    if not entry.is_dir():
-                        click.echo(zip_file.read(entry), nl=False)
+                pass
         else:
             click.echo(binary_file, nl=False)
 
@@ -506,32 +504,39 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
 @check_connection
 @add_access_token_options
 @click.pass_context
-def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
+def move_files(ctx, source, target, workflow, access_token):
     """Move files within workspace.
 
     The ``mv`` command allows to move files within a workspace. Note that the
     workflow might fail if files are moved during its execution.
 
-    Examples:\n
-    \t $ reana-client mv data/input.txt input/input.txt
+    Examples:
+
+    	 $ reana-client mv data/input.txt input/input.txt
     """
-    from reana_client.api.client import get_workflow_status, list_files, mv_files
+    from reana_client.api.client import move_file
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
-    try:
-        mv_files(source, target, workflow, access_token)
-        display_message(
-            "{} was successfully moved to {}.".format(source, target),
-            msg_type="success",
-        )
-    except Exception as e:
-        logging.debug(traceback.format_exc())
-        logging.debug(str(e))
-        display_message("Something went wrong. {}".format(e), msg_type="error")
-        sys.exit(1)
+    if workflow:
+        try:
+            response = move_file(workflow, source, target, access_token)
+            display_message(
+                "File {0} was successfully moved to {1}.".format(source, target),
+                msg_type="success",
+            )
+        except Exception as e:
+            logging.debug(traceback.format_exc())
+            logging.debug(str(e))
+            display_message(
+                "Something went wrong while moving {0} to {1}:\n{2}".format(
+                    source, target, str(e)
+                ),
+                msg_type="error",
+            )
+            sys.exit(1)
 
 
 @files_group.command("du")
