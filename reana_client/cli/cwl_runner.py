@@ -153,6 +153,10 @@ def cwl_runner(ctx, quiet, outdir, basedir, processfile, jobfile, access_token):
         logging.info(
             "Workflow {0}/{1} has been created.".format(workflow_name, workflow_id)
         )
+        response = start_workflow(
+            workflow_id, access_token, reana_spec["inputs"]["parameters"]
+        )
+        logging.error(response)
         file_dependencies_list = []
         for cwlobj in [processfile, jobfile]:
             if not cwlobj:
@@ -161,10 +165,6 @@ def cwl_runner(ctx, quiet, outdir, basedir, processfile, jobfile, access_token):
             file_dependencies_list.append(file_dependencies_obj)
         files_to_upload = findfiles(file_dependencies_list)
         upload_files(files_to_upload, basedir, workflow_id, access_token)
-        response = start_workflow(
-            workflow_id, access_token, reana_spec["inputs"]["parameters"]
-        )
-        logging.error(response)
 
         first_logs = ""
         while True:
