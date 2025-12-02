@@ -592,9 +592,6 @@ def upload_to_server(workflow, paths, access_token):
                 # in the workflow controller, by subtracting
                 # the workflow root path from the file path
                 save_path = path.replace(os.getcwd(), "")
-                # Remove prepending dirs named "." or as the upload type
-                while len(save_path.split("/")) > 1 and save_path.split("/")[0] == ".":
-                    save_path = "/".join(save_path.strip("/").split("/")[1:])
                 logging.debug(
                     "'{}' is an absolute filepath.".format(os.path.basename(fname))
                 )
