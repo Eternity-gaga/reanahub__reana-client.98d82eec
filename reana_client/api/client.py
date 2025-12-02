@@ -160,9 +160,9 @@ def get_workflow_status(workflow, access_token):
                 e.response.status_code, e.response.reason, e.response.json()["message"]
             )
         )
-        raise Exception(e.response.json()["message"])
-    except Exception as e:
-        raise e
+        return None
+    except Exception:
+        return None
 
 
 def create_workflow(reana_specification, name, access_token):
