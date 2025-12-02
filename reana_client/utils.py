@@ -67,15 +67,11 @@ def load_validate_reana_spec(
         )
 
         if reana_yaml["workflow"]["type"] == "yadage":
-            # We don't send the loaded Yadage workflow spec to the cluster as
-            # it may result in inconsistencies between what's displayed in the
-            # UI and the actual spec loaded at the workflow engine level.
-            # More info: https://github.com/reanahub/reana-client/pull/462#discussion_r585794297
             reana_yaml["workflow"]["specification"] = None
 
         return reana_yaml
     except Exception as e:
-        raise e
+        raise Exception(str(e))
 
 
 def is_uuid_v4(uuid_or_name):
