@@ -447,7 +447,7 @@ class EnvironmentValidatorYadage(EnvironmentValidatorBase):
                 if "imagetag" in environment
                 else "",
             )
-            k8s_uid = next(
+            kubernetes_uid = next(
                 (
                     resource["kubernetes_uid"]
                     for resource in environment.get("resources", [])
@@ -455,7 +455,7 @@ class EnvironmentValidatorYadage(EnvironmentValidatorBase):
                 ),
                 None,
             )
-            self._validate_environment_image(image, kubernetes_uid=k8s_uid)
+            self._validate_environment_image(image, kubernetes_uid=kubernetes_uid)
 
         steps_environments = self._extract_steps_environments()
         for environment in steps_environments:
