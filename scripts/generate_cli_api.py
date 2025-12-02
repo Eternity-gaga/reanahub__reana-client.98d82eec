@@ -33,8 +33,8 @@ def generate_cli_docs():
     for cmd_group in cli.cmd_groups:
         print("\n## {}".format(cmd_group.help))
         for cmd_obj in cmd_group.commands.values():
-            print("\n### {}\n".format(cmd_obj.name))
             print(cleandoc(cmd_obj.help))
+            print("\n### {}\n".format(cmd_obj.name))
 
 
 if __name__ == "__main__":
