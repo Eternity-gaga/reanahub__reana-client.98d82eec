@@ -550,17 +550,19 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
 )
 @human_readable_or_raw_option
 @click.pass_context
-def workflow_disk_usage(
-    ctx, workflow, access_token, summarize, filters, human_readable_or_raw
-):  # noqa: D301
+def workflow_disk_usage(ctx, workflow, access_token, summarize, filters,
+    human_readable_or_raw):
     """Get workspace disk usage.
 
     The ``du`` command allows to check the disk usage of given workspace.
 
-    Examples:\n
-    \t $ reana-client du -w myanalysis.42 -s\n
-    \t $ reana-client du -w myanalysis.42 -s --human-readable\n
-    \t $ reana-client du -w myanalysis.42 --filter name=data/
+    Examples:
+
+    	 $ reana-client du -w myanalysis.42 -s
+
+    	 $ reana-client du -w myanalysis.42 -s --human-readable
+
+    	 $ reana-client du -w myanalysis.42 --filter name=data/
     """
     from reana_client.api.client import get_workflow_disk_usage
 
@@ -568,32 +570,38 @@ def workflow_disk_usage(
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
+    headers = ["name", "size"]
     search_filter = None
-    headers = ["size", "name"]
     if filters:
         _, search_filter = parse_filter_parameters(filters, headers)
-    if workflow:
-        try:
-            parameters = {"summarize": summarize, "search": search_filter}
-            response = get_workflow_disk_usage(workflow, parameters, access_token)
-            if not response["disk_usage_info"]:
-                display_message("No files matching filter criteria.", msg_type="error")
-                sys.exit(1)
+
+    try:
+        response = get_workflow_disk_usage(
+            workflow, access_token, summarize, search_filter
+        )
+        if summarize:
+            total_size = response["total"]["size"][human_readable_or_raw]
+            display_message(
+                f"Total workspace disk usage: {total_size}",
+                msg_type="success",
+            )
+        else:
             data = []
-            for disk_usage_info in response["disk_usage_info"]:
-                if not disk_usage_info["name"].startswith(FILES_BLACKLIST):
+            for file_ in response:
+                if not file_["name"].startswith(FILES_BLACKLIST):
                     data.append(
                         [
-                            disk_usage_info["size"][human_readable_or_raw],
-                            ".{}".format(disk_usage_info["name"]),
+                            file_["name"],
+                            file_["size"][human_readable_or_raw],
                         ]
                     )
             click_table_printer(headers, [], data)
-        except Exception as e:
-            logging.debug(traceback.format_exc())
-            logging.debug(str(e))
-            display_message(
-                "Disk usage could not be retrieved: \n{}".format(e),
-                msg_type="error",
-            )
-            sys.exit(1)
+    except Exception as e:
+        logging.debug(traceback.format_exc())
+        logging.debug(str(e))
+        display_message(
+            "Something went wrong while retrieving disk usage"
+            " for workflow {0}:\n{1}".format(workflow, str(e)),
+            msg_type="error",
+        )
+        sys.exit(1)
