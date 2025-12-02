@@ -28,15 +28,23 @@ from reana_client.validation.utils import validate_reana_spec
 def workflow_uuid_or_name(ctx, param, value):
     """Get UUID of workflow from configuration / cache file based on name."""
     if not value:
+        return value
+    if is_uuid_v4(value):
+        return value
+    # Look up UUID from configuration/cache using the name
+    workflow_name = value
+    from reana_client.config import WORKSPACE_PATH
+    from reana_client.api.client import get_workflow_by_name
+    
+    try:
+        workflow = get_workflow_by_name(workflow_name, ctx.obj.reana_server_url)
+        return workflow.get("id")
+    except Exception as e:
         display_message(
-            "Workflow name must be provided either with "
-            "`--workflow` option or with REANA_WORKON "
-            "environment variable",
+            f"Workflow {workflow_name} could not be found: {str(e)}",
             msg_type="error",
         )
-        sys.exit(1)
-    else:
-        return value
+        ctx.abort()
 
 
 def load_validate_reana_spec(
