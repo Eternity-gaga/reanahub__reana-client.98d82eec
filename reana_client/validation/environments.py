@@ -159,25 +159,6 @@ class EnvironmentValidatorBase:
                         ),
                     }
                 )
-        if kubernetes_uid is not None:
-            if kubernetes_uid != uid:
-                self.messages.append(
-                    {
-                        "type": "warning",
-                        "message": "`kubernetes_uid` set to {}. UID {} was found.".format(
-                            kubernetes_uid, uid
-                        ),
-                    }
-                )
-        elif uid != WORKFLOW_RUNTIME_USER_UID:
-            self.messages.append(
-                {
-                    "type": "info",
-                    "message": "Environment image uses UID {} but will run as UID {}.".format(
-                        uid, WORKFLOW_RUNTIME_USER_UID
-                    ),
-                }
-            )
 
     def _validate_image_tag(self, image):
         """Validate if image tag is valid."""
