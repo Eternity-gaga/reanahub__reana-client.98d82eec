@@ -314,7 +314,7 @@ class EnvironmentValidatorBase:
         # as a repository in order to work with DockerHub API v2
         repository = "" if "/" in image else "library/"
         docker_registry_url = DOCKER_REGISTRY_INDEX_URL.format(
-            repository=repository, image=image, tag=tag
+            repository=repository, image=image, tag=""
         )
         # Remove traling slash if no tag was specified
         if not tag:
