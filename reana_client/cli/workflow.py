@@ -188,8 +188,6 @@ def workflows_list(  # noqa: C901
     from reana_client.api.client import get_workflows
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
     type = "interactive" if sessions else "batch"
 
     status_filter = RUN_STATUSES.copy()
@@ -243,32 +241,6 @@ def workflows_list(  # noqa: C901
             headers[type] += duration_header
 
         data = []
-        for workflow in response:
-            workflow["size"] = workflow["size"][human_readable_or_raw]
-            name, run_number = get_workflow_name_and_run_number(workflow["name"])
-            workflow["name"] = name
-            workflow["run_number"] = run_number
-            workflow["duration"] = get_workflow_duration(workflow)
-            if type == "interactive":
-                workflow["session_uri"] = format_session_uri(
-                    reana_server_url=ctx.obj.reana_server_url,
-                    path=workflow["session_uri"],
-                    access_token=access_token,
-                )
-            row = []
-            for header in headers[type]:
-                value = None
-                if header in progress_header:
-                    value = get_formatted_progress(workflow.get("progress"))
-                elif header in ["started", "ended"]:
-                    _key = (
-                        "run_started_at" if header == "started" else "run_finished_at"
-                    )
-                    value = workflow.get("progress", {}).get(_key) or "-"
-                if not value:
-                    value = workflow.get(header)
-                row.append(value)
-            data.append(row)
 
         # Sort by given column, making sure that `None` is at the bottom of the list.
         sort_column_id = 2
