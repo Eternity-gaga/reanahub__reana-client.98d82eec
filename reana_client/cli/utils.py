@@ -283,15 +283,18 @@ def key_value_to_dict(ctx, param, value):
     :param options: A tuple with CLI operational options.
     :returns: A dictionary representation of the given options.
     """
-    try:
-        return dict(op.split("=") for op in value)
-    except ValueError:
-        display_message(
-            'Input parameter "{0}" is not valid. '
-            'It must follow format "param=value".'.format(" ".join(value)),
-            msg_type="error",
-        ),
-        sys.exit(1)
+    if not value:
+        return {}
+    result = {}
+    for item in value:
+        try:
+            key, val = item.split('=', 1)
+            result[key] = val
+        except ValueError:
+            raise click.BadParameter(
+                f'Invalid format for parameter "{item}". Expected "key=value".'
+            )
+    return result
 
 
 def requires_environments(ctx, param, value):
