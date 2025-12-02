@@ -146,10 +146,10 @@ def get_files(
                         )
                     )
                     urls.append(
-                        ctx.obj.reana_server_url
-                        + file_path.format(
+                        file_path.format(
                             workflow_id_or_name=workflow, file_name=file_["name"]
                         )
+                        + ctx.obj.reana_server_url
                     )
             if output_format == URL:
                 display_message("\n".join(urls))
@@ -181,9 +181,7 @@ def get_files(
 )
 @add_access_token_options
 @click.pass_context
-def download_files(
-    ctx, workflow, filenames, output_directory, access_token
-):  # noqa: D301
+def download_files(ctx, workflow, filenames, output_directory, access_token):
     """Download workspace files.
 
     The ``download`` command allows to download workspace files and directories.
@@ -191,95 +189,96 @@ def download_files(
     are downloaded. You can also specify the individual files you would like
     to download, see examples below.
 
-    Examples:\n
-    \t $ reana-client download # download all output files\n
-    \t $ reana-client download mydata.tmp outputs/myplot.png\n
-    \t $ reana-client download -o - data.txt # write data.txt to stdout
+    Examples:
+
+    	 $ reana-client download # download all output files
+
+    	 $ reana-client download mydata.tmp outputs/myplot.png
+
+    	 $ reana-client download -o - data.txt # write data.txt to stdout
     """
-    from reana_client.api.client import download_file, get_workflow_specification
-
-    def display_files_content(binary_file: bytes, multiple_files_zipped: bool) -> None:
-        """Write file(s) content to the standard output.
-
-        :param binary_file: The file(s) to print to the standard output.
-        :param multiple_files_zipped: Flag to determine if ``binary_file`` is a single
-            file or a zip archive containing multiple files.
-        """
-        if multiple_files_zipped:
-            with zipfile.ZipFile(io.BytesIO(binary_file)) as zip_file:
-                for entry in zip_file.infolist():
-                    if not entry.is_dir():
-                        click.echo(zip_file.read(entry), nl=False)
-        else:
-            click.echo(binary_file, nl=False)
+    from reana_client.api.client import (
+        download_file,
+        get_workflow_specification,
+        list_files,
+    )
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
-    if not filenames:
-        try:
-            reana_spec = get_workflow_specification(workflow, access_token)[
-                "specification"
-            ]
-        except Exception as e:
-            logging.debug(str(e), exc_info=True)
-            display_message(
-                "Workflow {} could not be retrieved: {}".format(workflow, e),
-                msg_type="error",
-            )
-            sys.exit(1)
-
-        if reana_spec.get("outputs"):
+    try:
+        # If no filenames specified, get all output files from workflow spec
+        if not filenames:
+            workflow_spec = get_workflow_specification(workflow, access_token)
+            outputs = workflow_spec["specification"].get("outputs", {})
             filenames = []
-            filenames += reana_spec["outputs"].get("files") or []
-            filenames += reana_spec["outputs"].get("directories") or []
-
-    if workflow:
-        download_failed = False
-        for file_name in filenames:
-            try:
-                binary_file, file_name, multiple_files_zipped = download_file(
-                    workflow, file_name, access_token
-                )
-
-                logging.info(
-                    "{0} binary file downloaded ... writing to {1}".format(
-                        file_name, output_directory
+            if outputs.get("files"):
+                filenames.extend(outputs["files"])
+            if outputs.get("directories"):
+                for directory in outputs["directories"]:
+                    # List all files in output directory
+                    dir_files = list_files(workflow, access_token, directory)
+                    filenames.extend(
+                        [f["name"] for f in dir_files if not f["name"].startswith(FILES_BLACKLIST)]
                     )
-                )
 
-                if output_directory == STD_OUTPUT_CHAR:
-                    display_files_content(binary_file, multiple_files_zipped)
-                else:
-                    outputs_file_path = os.path.join(output_directory, file_name)
-                    if not os.path.exists(os.path.dirname(outputs_file_path)):
-                        os.makedirs(os.path.dirname(outputs_file_path))
-
-                    with open(outputs_file_path, "wb") as f:
-                        f.write(binary_file)
-                    display_message(
-                        f"File {file_name} downloaded to {output_directory}.",
-                        msg_type="success",
-                    )
-            except OSError as e:
-                logging.debug(traceback.format_exc())
-                logging.debug(str(e))
+        # Handle stdout case
+        if output_directory == "-":
+            if len(filenames) != 1:
                 display_message(
-                    "File {0} could not be written.".format(file_name),
+                    "Cannot write multiple files to stdout. Please specify a single file.",
                     msg_type="error",
                 )
-                download_failed = True
+                sys.exit(1)
+            file_content = download_file(workflow, filenames[0], access_token)
+            if isinstance(file_content, bytes):
+                sys.stdout.buffer.write(file_content)
+            else:
+                sys.stdout.write(file_content)
+            return
+
+        # Create output directory if it doesn't exist
+        os.makedirs(output_directory, exist_ok=True)
+
+        # Download each file
+        for filename in filenames:
+            try:
+                file_content = download_file(workflow, filename, access_token)
+                output_path = os.path.join(output_directory, os.path.basename(filename))
+                
+                # Handle zip files
+                if filename.endswith('.zip'):
+                    with zipfile.ZipFile(io.BytesIO(file_content)) as zip_file:
+                        zip_file.extractall(output_directory)
+                    display_message(
+                        f"ZIP file {filename} was successfully extracted to {output_directory}.",
+                        msg_type="success",
+                    )
+                else:
+                    mode = 'wb' if isinstance(file_content, bytes) else 'w'
+                    with open(output_path, mode) as f:
+                        f.write(file_content)
+                    display_message(
+                        f"File {filename} was successfully downloaded to {output_path}.",
+                        msg_type="success",
+                    )
             except Exception as e:
                 logging.debug(traceback.format_exc())
                 logging.debug(str(e))
                 display_message(
-                    "File {0} could not be downloaded: {1}".format(file_name, e),
+                    f"Something went wrong while downloading {filename}:\n{str(e)}",
                     msg_type="error",
                 )
-                download_failed = True
-        if download_failed:
-            sys.exit(1)
+
+    except Exception as e:
+        logging.debug(traceback.format_exc())
+        logging.debug(str(e))
+        display_message(
+            f"Something went wrong while downloading files:\n{str(e)}",
+            msg_type="error",
+        )
+        sys.exit(1)
 
 
 @files_group.command("upload")
@@ -361,7 +360,7 @@ def upload_files(  # noqa: C901
             def _filter_files(
                 files: List[str], paths_spec: pathspec.PathSpec
             ) -> List[str]:
-                return [file for file in files if not paths_spec.match_file(file)]
+                return [file for file in files if paths_spec.match_file(file)]
 
             try:
                 with open(".gitignore") as f:
