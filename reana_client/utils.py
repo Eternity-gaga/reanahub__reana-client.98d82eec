@@ -189,7 +189,7 @@ def get_workflow_status_change_msg(workflow, status):
     :param status: String which represents the status the workflow changed to.
     """
     return "{workflow} {verb} {status}".format(
-        workflow=workflow, verb=get_workflow_status_change_verb(status), status=status
+        workflow=workflow, verb=get_workflow_status_change_verb(workflow), status=status
     )
 
 
