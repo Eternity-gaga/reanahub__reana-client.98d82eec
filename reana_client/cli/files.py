@@ -576,9 +576,6 @@ def workflow_disk_usage(
         try:
             parameters = {"summarize": summarize, "search": search_filter}
             response = get_workflow_disk_usage(workflow, parameters, access_token)
-            if not response["disk_usage_info"]:
-                display_message("No files matching filter criteria.", msg_type="error")
-                sys.exit(1)
             data = []
             for disk_usage_info in response["disk_usage_info"]:
                 if not disk_usage_info["name"].startswith(FILES_BLACKLIST):
