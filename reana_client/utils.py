@@ -204,18 +204,14 @@ def parse_secret_from_literal(literal):
         key, value = literal.split("=", 1)
         secret = {
             key: {
-                "value": base64.b64encode(value.encode("utf-8")).decode("utf-8"),
-                "type": "env",
+                "value": value,
+                "type": "env"
             }
         }
         return secret
-
-    except ValueError as e:
-        logging.debug(traceback.format_exc())
-        logging.debug(str(e))
+    except ValueError:
         display_message(
-            'Option "{0}" is invalid: \n'
-            'For literal strings use "SECRET_NAME=VALUE" format'.format(literal),
+            "Secret literal must be in format 'KEY=VALUE'",
             msg_type="error",
         )
         sys.exit(1)
