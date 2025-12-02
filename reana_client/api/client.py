@@ -418,26 +418,11 @@ def download_file(workflow, file_name, access_token):
             params={"file_name": file_name, "access_token": access_token},
             verify=False,
         )
-        if "Content-Disposition" in http_response.headers:
-            content_disposition = http_response.headers.get("Content-Disposition")
-            value, params = cgi.parse_header(content_disposition)
-            file_name = params.get("filename", "downloaded_file")
 
         # A zip archive is downloaded if multiple files are requested
         multiple_files_zipped = (
             http_response.headers.get("Content-Type") == "application/zip"
         )
-
-        if http_response.status_code == 200:
-            return http_response.content, file_name, multiple_files_zipped
-        else:
-            raise Exception(
-                "Error {status_code} {reason} {message}".format(
-                    status_code=http_response.status_code,
-                    reason=http_response.reason,
-                    message=http_response.json().get("message"),
-                )
-            )
 
     except HTTPError as e:
         logging.debug(
