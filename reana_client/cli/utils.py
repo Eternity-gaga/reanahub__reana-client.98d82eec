@@ -114,7 +114,7 @@ def add_workflow_option(func):
     @click.option(
         "-w",
         "--workflow",
-        default=os.environ.get("REANA_WORKON", None),
+        default=None,
         callback=workflow_uuid_or_name,
         help="Name or UUID of the workflow. Overrides value of "
         "REANA_WORKON environment variable.",
