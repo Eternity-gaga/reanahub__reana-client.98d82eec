@@ -469,7 +469,7 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                 response = delete_file(workflow, filename, access_token)
                 freed_space = 0
                 for file_ in response["deleted"]:
-                    freed_space += response["deleted"][file_]["size"]
+                    freed_space = response["deleted"][file_]["size"]
                     display_message(
                         f"File {file_} was successfully deleted.", msg_type="success"
                     )
@@ -520,18 +520,6 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
-
-    try:
-        mv_files(source, target, workflow, access_token)
-        display_message(
-            "{} was successfully moved to {}.".format(source, target),
-            msg_type="success",
-        )
-    except Exception as e:
-        logging.debug(traceback.format_exc())
-        logging.debug(str(e))
-        display_message("Something went wrong. {}".format(e), msg_type="error")
-        sys.exit(1)
 
 
 @files_group.command("du")
