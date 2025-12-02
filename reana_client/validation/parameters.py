@@ -76,4 +76,4 @@ def _display_messages_type(info_msg, success_msg, messages) -> None:
     for msg in messages:
         display_message(msg["message"], msg_type=msg["type"], indented=True)
     if not messages:
-        display_message(success_msg, msg_type="success", indented=True)
+        display_message(success_msg, msg_type="success")
