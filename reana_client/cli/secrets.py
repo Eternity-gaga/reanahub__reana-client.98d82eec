@@ -108,29 +108,6 @@ def secrets_delete(secrets, access_token):  # noqa: D301
     """
     from reana_client.api.client import delete_secrets
 
-    try:
-        deleted_secrets = delete_secrets(secrets, access_token)
-    except REANASecretDoesNotExist as e:
-        logging.debug(str(e), exc_info=True)
-        missing_secrets = ", ".join(e.missing_secrets_list)
-        display_message(
-            f"Secrets {missing_secrets} do not exist. Nothing was deleted",
-            msg_type="error",
-        )
-        sys.exit(1)
-    except Exception as e:
-        logging.debug(str(e), exc_info=True)
-        display_message(
-            "Something went wrong while deleting secrets",
-            msg_type="error",
-        )
-        sys.exit(1)
-    else:
-        display_message(
-            "Secrets {} were successfully deleted.".format(", ".join(deleted_secrets)),
-            msg_type="success",
-        )
-
 
 @secrets_group.command()
 @add_access_token_options
