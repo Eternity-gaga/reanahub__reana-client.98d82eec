@@ -260,7 +260,7 @@ def display_formatted_output(
         if output_format == JSON:
             display_message(tablib_data.export(output_format))
         else:
-            click_table_printer(headers, _format, data)
+            click_table_printer(_format, headers, data)
 
 
 def format_session_uri(reana_server_url, path, access_token):
