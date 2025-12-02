@@ -24,17 +24,65 @@ def _print_code_block(content, lang=""):
 
 def generate_cli_docs():
     """Generate Markdown friendly CLI API documentation."""
-    print("# reana-client CLI API\n")
-    print("The complete `reana-client` CLI API reference guide is available here:\n")
-    print(f"- [{CLI_API_URL}]({CLI_API_URL})\n")
-    with click.Context(cli) as ctx:
-        _print_code_block(cli.get_help(ctx), lang="console")
+    # Print header
+    print("# REANA Client CLI API Reference")
+    print("\nThis document is auto-generated from the REANA client CLI commands.")
+    print(f"\nFor more details, see [the full documentation]({CLI_API_URL}).\n")
 
-    for cmd_group in cli.cmd_groups:
-        print("\n## {}".format(cmd_group.help))
-        for cmd_obj in cmd_group.commands.values():
-            print("\n### {}\n".format(cmd_obj.name))
-            print(cleandoc(cmd_obj.help))
+    # Get the root command group
+    ctx = click.Context(cli, info_name="reana-client")
+    
+    # Print each command and its subcommands recursively
+    def print_command(cmd, parent=None):
+        # Build command path
+        cmd_path = f"{parent} {cmd.name}" if parent else cmd.name
+        
+        # Print command header
+        print(f"## `{cmd_path}`\n")
+        
+        # Print command help if available
+        if cmd.help:
+            _print_code_block(cleandoc(cmd.help), lang="text")
+            print()
+        
+        # Print command usage
+        print("**Usage:**\n")
+        formatter = cmd.make_formatter(ctx)
+        pieces = cmd.collect_usage_pieces(ctx)
+        _print_code_block(f"{cmd_path} {' '.join(pieces)}", lang="bash")
+        print()
+        
+        # Print options if any
+        if cmd.params:
+            print("**Options:**\n")
+            for param in cmd.params:
+                if isinstance(param, click.Option):
+                    opt_names = ", ".join(param.opts)
+                    help_text = cleandoc(param.help) if param.help else ""
+                    print(f"- `{opt_names}`: {help_text}")
+                    if param.default is not None and not param.is_flag:
+                        print(f"  (default: `{param.default}`)")
+            print()
+        
+        # If it's a group, print subcommands
+        if isinstance(cmd, click.Group):
+            print("**Commands:**\n")
+            for subcmd_name in cmd.list_commands(ctx):
+                subcmd = cmd.get_command(ctx, subcmd_name)
+                if subcmd.help:
+                    help_text = cleandoc(subcmd.help).split('\n')[0]
+                else:
+                    help_text = ""
+                print(f"- `{subcmd_name}`: {help_text}")
+            print("\n---\n")
+            
+            # Recursively print subcommands
+            for subcmd_name in cmd.list_commands(ctx):
+                subcmd = cmd.get_command(ctx, subcmd_name)
+                print_command(subcmd, cmd_path)
+    
+    # Start with the root command
+    print_command(cli)
 
 
 if __name__ == "__main__":
