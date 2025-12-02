@@ -1008,29 +1008,6 @@ def list_secrets(access_token):
     :param access_token: access token of the current user.
 
     """
-    try:
-        (response, http_response) = current_rs_api_client.api.get_secrets(
-            access_token=access_token
-        ).result()
-        if http_response.status_code == 200:
-            return response
-        else:
-            raise Exception(
-                "Expected status code 200 but replied with "
-                "{status_code}".format(status_code=http_response.status_code)
-            )
-
-    except HTTPError as e:
-        logging.debug(
-            "Secrets could not be listed: "
-            "\nStatus: {}\nReason: {}\n"
-            "Message: {}".format(
-                e.response.status_code, e.response.reason, e.response.json()["message"]
-            )
-        )
-        raise Exception(e.response.json()["message"])
-    except Exception as e:
-        raise e
 
 
 def info(access_token):
