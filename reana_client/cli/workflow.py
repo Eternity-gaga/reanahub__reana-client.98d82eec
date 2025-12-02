@@ -1276,8 +1276,6 @@ def workflow_diff(
             workflow_a, workflow_b, brief, access_token, str(context_lines)
         )
         if response.get("reana_specification"):
-            specification_diff = json.loads(response["reana_specification"])
-            nonempty_sections = {k: v for k, v in specification_diff.items() if v}
             if not nonempty_sections:
                 click.secho(
                     "{} No differences in REANA specifications.".format(leading_mark),
