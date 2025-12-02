@@ -745,12 +745,6 @@ def workflow_status(  # noqa: C901
             if k == "command":
                 current_command = response["progress"]["current_command"]
                 if current_command:
-                    if current_command.startswith('bash -c "cd '):
-                        current_command = current_command[
-                            current_command.index(";") + 2 : -2
-                        ]
-                    data[-1] += [current_command]
-                else:
                     if "current_step_name" in response["progress"] and response[
                         "progress"
                     ].get("current_step_name"):
@@ -760,6 +754,12 @@ def workflow_status(  # noqa: C901
                         data[-1] += [current_step_name]
                     else:
                         headers.remove("command")
+                else:
+                    if current_command.startswith('bash -c "cd '):
+                        current_command = current_command[
+                            current_command.index(";") + 2 : -2
+                        ]
+                    data[-1] += [current_command]
             else:
                 data[-1] += [response.get(k)]
         return data
