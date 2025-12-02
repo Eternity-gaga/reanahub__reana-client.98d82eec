@@ -392,7 +392,9 @@ class EnvironmentValidatorBase:
 
     def _get_full_image_name(self, image, tag=None):
         """Return full image name with tag if is passed."""
-        return "{}{}".format(image, ":{}".format(tag) if tag else "")
+        if tag:
+            return f"{image}:{tag}"
+        return image
 
     def _get_local_docker_images(self):
         """Return a list with local docker images."""
