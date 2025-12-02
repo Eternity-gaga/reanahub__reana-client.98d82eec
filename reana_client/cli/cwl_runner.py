@@ -42,8 +42,7 @@ def findfiles(wo, fn=None):
             for w in wo.values():
                 findfiles(w, fn)
     elif isinstance(wo, list):
-        for w in wo:
-            findfiles(w, fn)
+        pass
     return fn
 
 
