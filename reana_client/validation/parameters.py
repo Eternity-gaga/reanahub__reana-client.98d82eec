@@ -17,23 +17,16 @@ from reana_commons.errors import REANAValidationError
 from reana_client.printer import display_message
 
 
-def validate_parameters(reana_yaml: Dict) -> None:
+def validate_parameters(reana_yaml: Dict) ->None:
     """Validate the presence of input parameters in workflow step commands and viceversa.
 
     :param reana_yaml: REANA YAML specification.
     """
-
-    validator = build_parameters_validator(reana_yaml)
     try:
-        validator.validate_parameters()
+        validator = build_parameters_validator(reana_yaml)
         display_messages(validator)
     except REANAValidationError as e:
-        display_messages(validator)
-        display_message(
-            str(e),
-            msg_type="error",
-            indented=True,
-        )
+        display_message(str(e), msg_type="error")
         sys.exit(1)
 
 
