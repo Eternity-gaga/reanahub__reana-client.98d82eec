@@ -545,71 +545,30 @@ def upload_to_server(workflow, paths, access_token):
     :param paths: absolute filepath(s) of files to be uploaded.
     :param access_token: access token of the current user.
     """
-    if not workflow:
-        raise ValueError("Workflow name or id must be provided")
-    if not paths:
-        logging.info(
-            "No path(s) to file(s) that should be uploaded to workspace was provided."
-        )
-        return []
-
-    logging.info('Workflow "{}" selected'.format(workflow))
-
-    # Check if multiple paths were given and iterate over them
-    if type(paths) is list or type(paths) is tuple:
+    try:
         for path in paths:
-            upload_to_server(workflow, path, access_token)
-    # `paths` points to a single file or directory
-    else:
-        path = paths
-        if ".." in paths.split("/"):
-            raise FileUploadError('Path cannot contain ".."')
-
-        if not is_regular_path(path):
-            logging.info(f"Ignoring symlink {path}")
-            return []
-
-        # Check if input is a directory and upload everything
-        # including subdirectories.
-        if os.path.isdir(path):
-            logging.debug("'{}' is a directory.".format(path))
-            logging.info("Uploading contents of folder '{}' ...".format(path))
-            for root, dirs, files in os.walk(path, topdown=False):
-                uploaded_files = []
-                for next_path in files + dirs:
-                    next_uploaded_files = upload_to_server(
-                        workflow, os.path.join(root, next_path), access_token
-                    )
-                    if next_uploaded_files:
-                        uploaded_files.extend(next_uploaded_files)
-            return uploaded_files
-
-        # Check if input is an absolute path and upload file.
-        else:
-            with open(path, "rb") as f:
-                fname = os.path.basename(f.name)
-                # Calculate the path that will store the file
-                # in the workflow controller, by subtracting
-                # the workflow root path from the file path
-                save_path = path.replace(os.getcwd(), "")
-                # Remove prepending dirs named "." or as the upload type
-                while len(save_path.split("/")) > 1 and save_path.split("/")[0] == ".":
-                    save_path = "/".join(save_path.strip("/").split("/")[1:])
-                logging.debug(
-                    "'{}' is an absolute filepath.".format(os.path.basename(fname))
-                )
-                logging.info("Uploading '{}' ...".format(fname))
-                try:
-                    upload_file(workflow, f, save_path, access_token)
-                    logging.info("File '{}' was successfully uploaded.".format(fname))
-                    return [save_path]
-                except Exception as e:
-                    logging.debug(traceback.format_exc())
-                    logging.debug(str(e))
-                    logging.info(
-                        "Something went wrong while uploading {}".format(fname)
-                    )
-                    raise e
+            if not os.path.exists(path):
+                raise FileUploadError(f"File or directory {path} does not exist.")
+            if os.path.isdir(path):
+                for root, dirs, files in os.walk(path):
+                    for file in files:
+                        file_path = os.path.join(root, file)
+                        if is_regular_path(file_path):
+                            with open(file_path, "rb") as f:
+                                upload_file(
+                                    workflow,
+                                    f,
+                                    os.path.relpath(file_path, os.path.dirname(path)),
+                                    access_token,
+                                )
+            else:
+                if is_regular_path(path):
+                    with open(path, "rb") as f:
+                        upload_file(workflow, f, os.path.basename(path), access_token)
+    except FileUploadError as e:
+        raise e
+    except Exception as e:
+        raise FileUploadError(f"Could not upload {path}: {str(e)}")
 
 
 def get_workflow_parameters(workflow, access_token):
