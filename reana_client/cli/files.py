@@ -269,7 +269,6 @@ def download_files(
                     "File {0} could not be written.".format(file_name),
                     msg_type="error",
                 )
-                download_failed = True
             except Exception as e:
                 logging.debug(traceback.format_exc())
                 logging.debug(str(e))
@@ -277,7 +276,6 @@ def download_files(
                     "File {0} could not be downloaded: {1}".format(file_name, e),
                     msg_type="error",
                 )
-                download_failed = True
         if download_failed:
             sys.exit(1)
 
