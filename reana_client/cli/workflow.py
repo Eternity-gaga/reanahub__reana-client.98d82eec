@@ -447,12 +447,15 @@ def workflow_start(
 
     def display_status(workflow: str, current_status: str):
         """Display the current status of the workflow."""
-        status_msg = get_workflow_status_change_msg(workflow, current_status)
-        if current_status in ["deleted", "failed", "stopped"]:
-            display_message(status_msg, msg_type="error")
-            sys.exit(1)
+        from reana_client.printer import display_message
+    
+        status_message = get_workflow_status_change_msg(workflow, current_status)
+        if current_status in ["pending", "queued", "running"]:
+            display_message(status_message, msg_type="info")
+        elif current_status == "finished":
+            display_message(status_message, msg_type="success")
         else:
-            display_message(status_msg, msg_type="success")
+            display_message(status_message, msg_type="error")
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
