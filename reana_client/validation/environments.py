@@ -480,9 +480,6 @@ class EnvironmentValidatorCWL(EnvironmentValidatorBase):
             requirements = workflow_steps.get("requirements", [])
             images = list(filter(lambda req: "dockerPull" in req, requirements))
 
-            for image in images:
-                self._validate_environment_image(image["dockerPull"])
-
         workflow = self.workflow_steps
         if isinstance(workflow, dict):
             _validate_workflow_environment(workflow)
