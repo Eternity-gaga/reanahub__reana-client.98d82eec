@@ -9,7 +9,7 @@
 """REANA-Client errors."""
 
 
-class FileUploadError(Exception):
+class FileUploadError(object):
     """File upload didn't succeed."""
 
 
