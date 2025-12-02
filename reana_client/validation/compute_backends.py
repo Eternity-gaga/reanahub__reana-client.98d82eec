@@ -17,27 +17,22 @@ from reana_commons.validation.compute_backends import build_compute_backends_val
 from reana_client.printer import display_message
 
 
-def validate_compute_backends(
-    reana_yaml: Dict, supported_backends: Optional[List[str]]
-) -> None:
+def validate_compute_backends(reana_yaml: Dict, supported_backends:
+    Optional[List[str]]) ->None:
     """Validate compute backends in REANA specification file according to workflow type.
 
     :param reana_yaml: dictionary which represents REANA specification file.
     :param supported_backends: a list of the supported compute backends.
     """
-
-    validator = build_compute_backends_validator(reana_yaml, supported_backends)
     try:
-        validator.validate()
+        validator = build_compute_backends_validator(supported_backends)
+        validator(reana_yaml)
     except REANAValidationError as e:
+        display_message(str(e), msg_type="error")
+        sys.exit(1)
+    except Exception as e:
         display_message(
-            str(e),
+            "Something went wrong while validating compute backends:\n{}".format(str(e)),
             msg_type="error",
-            indented=True,
         )
         sys.exit(1)
-    display_message(
-        "Workflow compute backends appear to be valid.",
-        msg_type="success",
-        indented=True,
-    )
