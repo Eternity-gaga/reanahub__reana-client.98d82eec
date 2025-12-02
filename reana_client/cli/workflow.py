@@ -330,6 +330,27 @@ def workflows_list(  # noqa: C901
 @check_connection
 @click.pass_context
 def workflow_create(ctx, file, name, skip_validation, access_token):  # noqa: D301
+
+    specification_filename = click.format_filename(file)
+
+    # upload specification file by default
+    ctx.invoke(
+        upload_files,
+        workflow=workflow_name,
+        filenames=(specification_filename,),
+        access_token=access_token,
+    )
+
+    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
+    for p in ctx.params:
+        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
+
+    # Check that name is not an UUIDv4.
+    # Otherwise it would mess up `--workflow` flag usage because no distinction
+    # could be made between the name and actual UUID of workflow.
+    if is_uuid_v4(name):
+        display_message("Workflow name cannot be a valid UUIDv4", msg_type="error")
+        sys.exit(1)
     """Create a new workflow.
 
     The ``create`` command allows to create a new workflow from reana.yaml
@@ -344,19 +365,6 @@ def workflow_create(ctx, file, name, skip_validation, access_token):  # noqa: D3
     """
     from reana_client.api.client import create_workflow
     from reana_client.utils import get_api_url
-
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
-
-    # Check that name is not an UUIDv4.
-    # Otherwise it would mess up `--workflow` flag usage because no distinction
-    # could be made between the name and actual UUID of workflow.
-    if is_uuid_v4(name):
-        display_message("Workflow name cannot be a valid UUIDv4", msg_type="error")
-        sys.exit(1)
-
-    specification_filename = click.format_filename(file)
 
     try:
         reana_specification = load_validate_reana_spec(
@@ -380,14 +388,6 @@ def workflow_create(ctx, file, name, skip_validation, access_token):  # noqa: D3
             "Cannot create workflow {}: \n{}".format(name, str(e)), msg_type="error"
         )
         sys.exit(1)
-
-    # upload specification file by default
-    ctx.invoke(
-        upload_files,
-        workflow=workflow_name,
-        filenames=(specification_filename,),
-        access_token=access_token,
-    )
 
 
 @workflow_execution_group.command("start")
