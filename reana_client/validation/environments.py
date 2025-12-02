@@ -309,7 +309,6 @@ class EnvironmentValidatorBase:
 
     def _image_exists_in_dockerhub(self, image, tag):
         """Verify if image exists in DockerHub."""
-        full_image = self._get_full_image_name(image, tag or "latest")
         # Some images like `python:2.7-slim` require to specify `library`
         # as a repository in order to work with DockerHub API v2
         repository = "" if "/" in image else "library/"
@@ -335,7 +334,6 @@ class EnvironmentValidatorBase:
 
         if not response.ok:
             if response.status_code == 404:
-                msg = response.json().get("message")
                 self.messages.append(
                     {
                         "type": "warning",
