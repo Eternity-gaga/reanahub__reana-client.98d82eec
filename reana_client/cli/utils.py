@@ -310,8 +310,7 @@ class NotRequiredIf(click.Option):
 
     def __init__(self, *args, **kwargs):
         """."""
-        self.not_required_if = kwargs.pop("not_required_if")
-        assert self.not_required_if, "'not_required_if' parameter required"
+        self.not_required_if = kwargs.pop('not_required_if')
         super(NotRequiredIf, self).__init__(*args, **kwargs)
 
     def handle_parse_result(self, ctx, opts, args):
