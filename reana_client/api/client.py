@@ -313,7 +313,7 @@ def start_workflow(workflow, access_token, parameters):
         )
         raise Exception(e.response.json()["message"])
     except Exception as e:
-        raise e
+        raise Exception(str(e))
 
 
 def upload_file(workflow, file_, file_name, access_token):
