@@ -97,6 +97,9 @@ def get_files(
     size,
     human_readable_or_raw,
 ):  # noqa: D301
+    from reana_client.api.client import current_rs_api_client, list_files
+    if filters:
+        _, search_filter = parse_filter_parameters(filters, headers)
     """List workspace files.
 
     The ``ls`` command lists workspace files of a workflow specified by the
@@ -110,16 +113,13 @@ def get_files(
     \t $ reana-client ls --workflow myanalysis.42 'data/*root*'\n
     \t $ reana-client ls --workflow myanalysis.42 --filter name=hello
     """  # noqa: W605
-    from reana_client.api.client import current_rs_api_client, list_files
 
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
+    search_filter = None
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
-    search_filter = None
+    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     headers = ["name", "size", "last-modified"]
-    if filters:
-        _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
         logging.info('Workflow "{}" selected'.format(workflow))
         try:
@@ -293,9 +293,7 @@ def download_files(
 @check_connection
 @add_access_token_options
 @click.pass_context
-def upload_files(  # noqa: C901
-    ctx, workflow: str, filenames: Tuple[str], access_token: str
-):  # noqa: D301
+def upload_files(ctx, workflow: str, filenames: Tuple[str], access_token: str):
     """Upload files and directories to workspace.
 
     The ``upload`` command allows to upload workflow input files and
@@ -304,11 +302,13 @@ def upload_files(  # noqa: C901
     behaviour is to upload all input files and directories specified in the
     reana.yaml file.
 
-    Examples:\n
-    \t $ reana-client upload -w myanalysis.42\n
-    \t $ reana-client upload -w myanalysis.42 code/mycode.py
+    Examples:
+
+    	 $ reana-client upload -w myanalysis.42
+
+    	 $ reana-client upload -w myanalysis.42 code/mycode.py
     """
-    from reana_client.api.client import get_workflow_specification, upload_to_server
+    from reana_client.api.client import upload_to_server, get_workflow_specification
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
@@ -329,115 +329,42 @@ def upload_files(  # noqa: C901
 
         if reana_spec.get("inputs"):
             filenames = []
+            filenames += reana_spec["inputs"].get("files") or []
+            filenames += reana_spec["inputs"].get("directories") or []
 
-            # collect all files in input.files
-            for f in reana_spec["inputs"].get("files") or []:
-                # check for directories in files
-                if os.path.isdir(f):
+    if workflow:
+        upload_failed = False
+        for file_name in filenames:
+            try:
+                if not os.path.exists(file_name):
                     display_message(
-                        f"Found directory in `inputs.files`: {f}",
+                        "File {} does not exist.".format(file_name),
                         msg_type="error",
                     )
-                    sys.exit(1)
-                filenames.append(os.path.join(os.getcwd(), f))
+                    upload_failed = True
+                    continue
 
-            # collect all files in input.directories
-            files_from_directories = []
-            directories = reana_spec["inputs"].get("directories") or []
-            for directory_path in directories:
-                # check for files in directories
-                if os.path.isfile(directory_path):
+                response = upload_to_server(workflow, file_name, access_token)
+                if response.get("message"):
                     display_message(
-                        f"Found file in `inputs.directories`: {directory_path}",
-                        msg_type="error",
+                        response["message"],
+                        msg_type="success",
                     )
-                    sys.exit(1)
-                for root, _, dir_filenames in os.walk(directory_path):
-                    filenames_full_path = [
-                        os.path.join(root, file) for file in dir_filenames
-                    ]
-                    files_from_directories.extend(filenames_full_path)
-
-            def _filter_files(
-                files: List[str], paths_spec: pathspec.PathSpec
-            ) -> List[str]:
-                return [file for file in files if not paths_spec.match_file(file)]
-
-            try:
-                with open(".gitignore") as f:
-                    gitignore_spec = pathspec.PathSpec.from_lines("gitwildmatch", f)
+                else:
+                    display_message(
+                        "File {} was successfully uploaded.".format(file_name),
+                        msg_type="success",
+                    )
+            except Exception as e:
+                logging.debug(traceback.format_exc())
+                logging.debug(str(e))
                 display_message(
-                    "Detected .gitignore file. Some files might get ignored.",
-                    msg_type="info",
+                    "File {} could not be uploaded: {}".format(file_name, e),
+                    msg_type="error",
                 )
-            except FileNotFoundError:
-                pass
-            else:
-                files_from_directories = _filter_files(
-                    files_from_directories, gitignore_spec
-                )
-
-            try:
-                with open(".reanaignore") as f:
-                    reanaignore_spec = pathspec.PathSpec.from_lines("gitwildmatch", f)
-                display_message(
-                    "Detected .reanaignore file. Some files might get ignored.",
-                    msg_type="info",
-                )
-            except FileNotFoundError:
-                pass
-            else:
-                files_from_directories = _filter_files(
-                    files_from_directories, reanaignore_spec
-                )
-
-            filenames += [
-                os.path.join(os.getcwd(), file) for file in files_from_directories
-            ]
-
-    # collect and filter out all the unique filepaths
-    filepaths = set()
-    for filepath in filenames:
-        if os.path.isfile(filepath):
-            filepaths.add(filepath)
-        else:
-            for root, _, files in os.walk(filepath):
-                filepaths.update([os.path.join(root, file) for file in files])
-
-    upload_failed = False
-    for filename in filepaths:
-        try:
-            if not is_regular_path(filename):
-                display_message(f"Ignoring symlink {filepath}", msg_type="info")
-                continue
-
-            filepath = os.path.abspath(filename)
-            response = upload_to_server(workflow, filepath, access_token)
-            for file_ in response:
-                display_message(
-                    "File {} was successfully uploaded.".format(file_),
-                    msg_type="success",
-                )
-        except FileNotFoundError as e:
-            logging.debug(traceback.format_exc())
-            logging.debug(str(e))
-            display_message(
-                "File {0} could not be uploaded: "
-                "{0} does not exist.".format(filename),
-                msg_type="error",
-            )
-            upload_failed = True
-        except Exception as e:
-            logging.debug(traceback.format_exc())
-            logging.debug(str(e))
-            display_message(
-                "Something went wrong while uploading {}: \n"
-                "{}".format(filename, str(e)),
-                msg_type="error",
-            )
-            upload_failed = True
-    if upload_failed:
-        sys.exit(1)
+                upload_failed = True
+        if upload_failed:
+            sys.exit(1)
 
 
 @files_group.command("rm")
@@ -446,57 +373,50 @@ def upload_files(  # noqa: C901
 @check_connection
 @add_access_token_options
 @click.pass_context
-def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
+def delete_files(ctx, workflow, filenames, access_token):
     """Delete files from workspace.
 
     The ``rm`` command allow to delete files and directories from workspace.
     Note that you can use glob to remove similar files.
 
-    Examples:\n
-    \t $ reana-client rm -w myanalysis.42 data/mydata.csv\n
-    \t $ reana-client rm -w myanalysis.42 'data/*root*'
-    """  # noqa: W605
-    from reana_client.api.client import delete_file
+    Examples:
+
+    	 $ reana-client rm -w myanalysis.42 data/mydata.csv
+
+    	 $ reana-client rm -w myanalysis.42 'data/*root*'
+    """
+    from reana_client.api.client import delete_workflow_file
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
-    if workflow:
-        delete_failed = False
-        for filename in filenames:
-            try:
-                response = delete_file(workflow, filename, access_token)
-                freed_space = 0
-                for file_ in response["deleted"]:
-                    freed_space += response["deleted"][file_]["size"]
-                    display_message(
-                        f"File {file_} was successfully deleted.", msg_type="success"
-                    )
-                for file_ in response["failed"]:
-                    display_message(
-                        "Something went wrong while deleting {}.\n"
-                        "{}".format(file_, response["failed"][file_]["error"]),
-                        msg_type="error",
-                    )
-                    delete_failed = True
-                if freed_space:
-                    display_message(
-                        f"{freed_space} bytes freed up.", msg_type="success"
-                    )
-            except FileDeletionError as e:
-                display_message(str(e), msg_type="error")
-                delete_failed = True
-            except Exception as e:
-                logging.debug(traceback.format_exc())
-                logging.debug(str(e))
-                display_message(
-                    "Something went wrong while deleting {}".format(filename),
-                    msg_type="error",
-                )
-                delete_failed = True
-        if delete_failed:
-            sys.exit(1)
+    delete_failed = False
+    for filename in filenames:
+        try:
+            delete_workflow_file(workflow, filename, access_token)
+            display_message(
+                "File {} was successfully deleted.".format(filename),
+                msg_type="success",
+            )
+        except FileDeletionError as e:
+            logging.debug(traceback.format_exc())
+            logging.debug(str(e))
+            display_message(
+                "File {} could not be deleted: {}".format(filename, str(e)),
+                msg_type="error",
+            )
+            delete_failed = True
+        except Exception as e:
+            logging.debug(traceback.format_exc())
+            logging.debug(str(e))
+            display_message(
+                "Something went wrong while deleting {}: {}".format(filename, str(e)),
+                msg_type="error",
+            )
+            delete_failed = True
+    if delete_failed:
+        sys.exit(1)
 
 
 @files_group.command("mv")
