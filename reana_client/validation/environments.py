@@ -396,16 +396,26 @@ class EnvironmentValidatorBase:
 
     def _get_local_docker_images(self):
         """Return a list with local docker images."""
-        from reana_commons.utils import run_command
-
-        # Check if docker is installed.
-        run_command("docker version", display=False, return_output=True)
-        docker_images = run_command(
-            'docker images --format "{{ .Repository }}:{{ .Tag }}"',
-            display=False,
-            return_output=True,
-        )
-        return docker_images.splitlines()
+        import subprocess
+    
+        try:
+            # Run docker images command and capture output
+            result = subprocess.run(
+                ['docker', 'images', '--format', '{{.Repository}}:{{.Tag}}'],
+                check=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True
+            )
+            # Split output into lines and remove empty lines
+            images = [img.strip() for img in result.stdout.split('\n') if img.strip()]
+            return images
+        except subprocess.CalledProcessError as e:
+            logging.error(f"Failed to get local Docker images: {e.stderr}")
+            return []
+        except Exception as e:
+            logging.error(f"Unexpected error getting local Docker images: {str(e)}")
+            return []
 
 
 class EnvironmentValidatorSerial(EnvironmentValidatorBase):
