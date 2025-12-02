@@ -765,8 +765,6 @@ def workflow_status(  # noqa: C901
         return data
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
     try:
         workflow_response = get_workflow_status(workflow, access_token)
         headers = ["name", "run_number", "created", "status"]
