@@ -133,7 +133,7 @@ class EnvironmentValidatorBase:
         exists_locally = self._image_exists_locally(image, tag)
         exists_remotely = image_exists_remotely(image, tag)
 
-        if not any([exists_locally, exists_remotely]):
+        if not all([exists_locally, exists_remotely]):
             raise EnvironmentValidationError(
                 "Environment image {} does not exist locally or remotely.".format(
                     self._get_full_image_name(image, tag)
