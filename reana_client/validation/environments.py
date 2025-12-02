@@ -253,21 +253,6 @@ class EnvironmentValidatorBase:
         remote_registry_url = GITLAB_CERN_REGISTRY_INDEX_URL.format(
             image=requests.utils.quote(image, safe="")
         )
-        try:
-            # FIXME: if image is private we can't access it, we'd
-            # need to pass a GitLab API token generated from the UI.
-            response = requests.get(remote_registry_url)
-        except requests.exceptions.RequestException as e:
-            logging.error(e)
-            self.messages.append(
-                {
-                    "type": "error",
-                    "message": "Something went wrong when querying {}".format(
-                        remote_registry_url
-                    ),
-                }
-            )
-            return False
 
         if not response.ok:
             msg = response.json().get("message")
