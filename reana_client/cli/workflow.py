@@ -329,7 +329,7 @@ def workflows_list(  # noqa: C901
 @add_access_token_options
 @check_connection
 @click.pass_context
-def workflow_create(ctx, file, name, skip_validation, access_token):  # noqa: D301
+def workflow_create(ctx, file, name, skip_validation, access_token):
     """Create a new workflow.
 
     The ``create`` command allows to create a new workflow from reana.yaml
@@ -337,10 +337,14 @@ def workflow_create(ctx, file, name, skip_validation, access_token):  # noqa: D3
     working directory, or supplied via command-line -f option, see examples
     below.
 
-    Examples:\n
-    \t $ reana-client create\n
-    \t $ reana-client create -w myanalysis\n
-    \t $ reana-client create -w myanalysis -f myreana.yaml\n
+    Examples:
+
+    	 $ reana-client create
+
+    	 $ reana-client create -w myanalysis
+
+    	 $ reana-client create -w myanalysis -f myreana.yaml
+
     """
     from reana_client.api.client import create_workflow
     from reana_client.utils import get_api_url
@@ -349,45 +353,32 @@ def workflow_create(ctx, file, name, skip_validation, access_token):  # noqa: D3
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
-    # Check that name is not an UUIDv4.
-    # Otherwise it would mess up `--workflow` flag usage because no distinction
-    # could be made between the name and actual UUID of workflow.
-    if is_uuid_v4(name):
-        display_message("Workflow name cannot be a valid UUIDv4", msg_type="error")
-        sys.exit(1)
-
-    specification_filename = click.format_filename(file)
-
     try:
-        reana_specification = load_validate_reana_spec(
-            specification_filename,
-            access_token=access_token,
-            skip_validation=skip_validation,
-            server_capabilities=True,
-        )
+        specification_filename = click.format_filename(file)
+        reana_specification = None
+        if not skip_validation:
+            reana_specification = load_validate_reana_spec(specification_filename)
+        else:
+            with open(specification_filename) as f:
+                reana_specification = yaml.safe_load(f.read()) or {}
+
         logging.info("Connecting to {0}".format(get_api_url()))
         response = create_workflow(reana_specification, name, access_token)
         workflow_name = response["workflow_name"]
-
-        click.echo(click.style(workflow_name, fg="green"))
-        # check if command is called from wrapper command
-        if "invoked_by_subcommand" in ctx.parent.__dict__:
-            ctx.parent.workflow_name = workflow_name
+        run_number = response["run_number"]
+        ctx.workflow_name = "{0}.{1}".format(workflow_name, run_number)
+        display_message(
+            "Workflow {} was successfully created.".format(ctx.workflow_name),
+            msg_type="success",
+        )
     except Exception as e:
         logging.debug(traceback.format_exc())
         logging.debug(str(e))
         display_message(
-            "Cannot create workflow {}: \n{}".format(name, str(e)), msg_type="error"
+            "Cannot create workflow {}: \n{}".format(name or "", str(e)),
+            msg_type="error",
         )
         sys.exit(1)
-
-    # upload specification file by default
-    ctx.invoke(
-        upload_files,
-        workflow=workflow_name,
-        filenames=(specification_filename,),
-        access_token=access_token,
-    )
 
 
 @workflow_execution_group.command("start")
