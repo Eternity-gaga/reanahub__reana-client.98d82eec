@@ -1395,7 +1395,7 @@ def workflow_open_interactive_session(
 @add_workflow_option
 @add_access_token_options
 @check_connection
-def workflow_close_interactive_session(workflow, access_token):  # noqa: D301
+def workflow_close_interactive_session(workflow, access_token):
     """Close an interactive session.
 
     The ``close`` command allows to shut down any interactive sessions that you
@@ -1403,19 +1403,19 @@ def workflow_close_interactive_session(workflow, access_token):  # noqa: D301
     exploring data in the Jupyter notebook and after you have transferred any
     code created in your interactive session.
 
-    Examples:\n
-    \t $ reana-client close -w myanalysis.42
+    Examples:
+
+    	 $ reana-client close -w myanalysis.42
     """
     from reana_client.api.client import close_interactive_session
 
     if workflow:
         try:
-            logging.info("Closing an interactive session on {}".format(workflow))
+            logging.info("Closing interactive session on {}".format(workflow))
             close_interactive_session(workflow, access_token)
             display_message(
-                "Interactive session for workflow {}"
-                " was successfully closed".format(workflow),
-                msg_type="success",
+                "Interactive session for workflow {} was successfully closed".format(workflow),
+                msg_type="success"
             )
         except Exception as e:
             logging.debug(traceback.format_exc())
@@ -1426,4 +1426,4 @@ def workflow_close_interactive_session(workflow, access_token):  # noqa: D301
             )
             sys.exit(1)
     else:
-        display_message("Cannot find workflow {} ".format(workflow), msg_type="error")
+        display_message("Cannot find workflow {}".format(workflow), msg_type="error")
