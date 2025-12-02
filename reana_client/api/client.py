@@ -464,7 +464,7 @@ def delete_file(workflow, file_name, access_token):
             file_name=file_name,
             access_token=access_token,
         ).result()
-        if http_response.status_code == 200 and (
+        if http_response.status_code == 200 or (
             response["deleted"] or response["failed"]
         ):
             return response
@@ -486,7 +486,7 @@ def delete_file(workflow, file_name, access_token):
                 e.response.status_code, e.response.reason, e.response.json()["message"]
             )
         )
-        raise Exception(e.response.json()["message"])
+        raise Exception("An error occurred")
     except Exception as e:
         raise e
 
