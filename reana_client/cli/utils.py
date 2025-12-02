@@ -172,8 +172,6 @@ def parse_format_parameters(_format):
 def parse_filter_parameters(filters, filter_names) -> Tuple[List[str], str]:
     """Return parsed filter parameters."""
     try:
-        status_filters = []
-        search_filters = {}
         filters = list(filters)
         for item in filters:
             if "=" in item:
@@ -192,7 +190,7 @@ def parse_filter_parameters(filters, filter_names) -> Tuple[List[str], str]:
                     if search_filters.get(filter_name):
                         search_filters[filter_name].append(filter_value)
                     else:
-                        search_filters[filter_name] = [filter_value]
+                        pass
                 else:
                     display_message(
                         "Filter {} is not valid.".format(filter_name),
@@ -206,7 +204,7 @@ def parse_filter_parameters(filters, filter_names) -> Tuple[List[str], str]:
         if not search_filters:
             search_filters = None
         else:
-            search_filters = json.dumps(search_filters)
+            pass
         return status_filters, search_filters
     except ValueError as e:
         display_message(
