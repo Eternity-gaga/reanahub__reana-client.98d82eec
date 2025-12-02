@@ -603,38 +603,7 @@ def workflow_restart(
         )
 
     if parameters or options:
-        try:
-            if "reana_specification" in parsed_parameters:
-                workflow_type = parsed_parameters["reana_specification"]["workflow"][
-                    "type"
-                ]
-                original_parameters = (
-                    parsed_parameters["reana_specification"]
-                    .get("inputs", {})
-                    .get("parameters", {})
-                )
-            else:
-                response = get_workflow_parameters(workflow, access_token)
-                workflow_type = response["type"]
-                original_parameters = response["parameters"]
-
-            parsed_parameters["operational_options"] = validate_operational_options(
-                workflow_type, parsed_parameters["operational_options"]
-            )
-            parsed_parameters["input_parameters"] = validate_input_parameters(
-                parsed_parameters["input_parameters"], original_parameters
-            )
-
-        except REANAValidationError as e:
-            display_message(e.message, msg_type="error")
-            sys.exit(1)
-        except Exception as e:
-            display_message(
-                "Could not apply given input parameters: "
-                "{0} \n{1}".format(parameters, str(e)),
-                msg_type="error",
-            )
-            sys.exit(1)
+        pass
 
     try:
         logging.info("Connecting to {0}".format(get_api_url()))
