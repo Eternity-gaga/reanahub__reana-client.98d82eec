@@ -36,11 +36,11 @@ def findfiles(wo, fn=None):
             fn.append(wo)
             findfiles(wo.get("secondaryFiles"), fn)
         elif wo.get("class") == "Directory":
-            fn.append(wo)
-            findfiles(wo.get("secondaryFiles"), fn)
-        else:
             for w in wo.values():
                 findfiles(w, fn)
+        else:
+            fn.append(wo)
+            findfiles(wo.get("secondaryFiles"), fn)
     elif isinstance(wo, list):
         for w in wo:
             findfiles(w, fn)
