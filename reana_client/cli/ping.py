@@ -98,7 +98,7 @@ def version(ctx):  # noqa: D301
 @click.pass_context
 @add_access_token_options
 @check_connection
-def info(ctx, access_token: str, output_format: str):  # noqa: D301
+def info(ctx, access_token: str, output_format: str):
     """List cluster general information.
 
     The ``info`` command lists general information about the cluster.
@@ -106,25 +106,44 @@ def info(ctx, access_token: str, output_format: str):  # noqa: D301
     Lists all the available workspaces. It also returns the default workspace
     defined by the admin.
 
-    Examples:\n
-    \t $ reana-client info
+    Examples:
+
+    	 $ reana-client info
     """
     try:
-        from reana_client.api.client import info
+        from reana_client.api.client import info as rs_info
+        from reana_client.utils import get_api_url
 
-        response = info(access_token)
-        if output_format == JSON:
-            display_message(json.dumps(response))
+        response = rs_info(access_token)
+        error = response.get("error")
+        
+        if output_format == "json":
+            click.echo(json.dumps(response))
         else:
-            for item in response.values():
-                if not item:
-                    continue
-                value = item.get("value")
-                value = ", ".join(value) if isinstance(value, list) else value
-                display_message(f"{item.get('title')}: {value}")
-
+            msg_color = "red" if error else "green"
+            workspaces = response.get("workspaces_available", [])
+            default_workspace = response.get("default_workspace", "")
+            
+            click.secho(
+                "REANA cluster info:\n"
+                "Available workspaces: {0}\n"
+                "Default workspace: {1}\n"
+                "Status: {2}".format(
+                    ", ".join(workspaces) if workspaces else "None",
+                    default_workspace if default_workspace else "Not specified",
+                    response.get("status", "N/A")
+                ),
+                fg=msg_color
+            )
+            
+        if error:
+            sys.exit(1)
+            
     except Exception as e:
         logging.debug(traceback.format_exc())
         logging.debug(str(e))
-        display_message("Could not list cluster info:\n{0}".format(e), msg_type="error")
+        display_message(
+            "Could not retrieve cluster information:\n{0}".format(e),
+            msg_type="error",
+        )
         ctx.exit(1)
