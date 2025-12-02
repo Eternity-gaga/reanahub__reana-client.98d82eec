@@ -17,9 +17,8 @@ from reana_commons.validation.utils import validate_workspace
 from reana_client.printer import display_message
 
 
-def _validate_workspace(
-    root_path: str, available_workspaces: Optional[List[str]]
-) -> None:
+def _validate_workspace(root_path: str, available_workspaces: Optional[List
+    [str]]) ->None:
     """Validate workspace in REANA specification file.
 
     :param root_path: workspace root path to be validated.
@@ -28,18 +27,13 @@ def _validate_workspace(
     :raises ValidationError: Given workspace in REANA spec file does not validate against
         allowed workspaces.
     """
-    if root_path:
-        display_message(
-            "Verifying workspace in REANA specification file...",
-            msg_type="info",
+    if not available_workspaces:
+        raise REANAValidationError("No available workspaces provided for validation.")
+    
+    validate_workspace(root_path)
+    
+    if root_path not in available_workspaces:
+        raise REANAValidationError(
+            f"Workspace '{root_path}' is not in the available workspaces: "
+            f"{', '.join(available_workspaces)}"
         )
-        try:
-            validate_workspace(root_path, available_workspaces)
-            display_message(
-                "Workflow workspace appears valid.",
-                msg_type="success",
-                indented=True,
-            )
-        except REANAValidationError as e:
-            display_message(e.message, msg_type="error")
-            sys.exit(1)

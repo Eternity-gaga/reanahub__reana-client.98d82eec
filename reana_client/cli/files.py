@@ -85,18 +85,8 @@ def files_group(ctx):
 @add_access_token_options
 @add_pagination_options
 @click.pass_context
-def get_files(
-    ctx,
-    workflow,
-    _format,
-    filters,
-    output_format,
-    filename,
-    access_token,
-    page,
-    size,
-    human_readable_or_raw,
-):  # noqa: D301
+def get_files(ctx, workflow, _format, filters, output_format, filename,
+    access_token, page, size, human_readable_or_raw):
     """List workspace files.
 
     The ``ls`` command lists workspace files of a workflow specified by the
@@ -104,65 +94,74 @@ def get_files(
     ``--workflow`` or ``-w``. The SOURCE argument is optional and specifies a
     pattern matching files and directories.
 
-    Examples:\n
-    \t $ reana-client ls --workflow myanalysis.42\n
-    \t $ reana-client ls --workflow myanalysis.42 --human-readable\n
-    \t $ reana-client ls --workflow myanalysis.42 'data/*root*'\n
-    \t $ reana-client ls --workflow myanalysis.42 --filter name=hello
-    """  # noqa: W605
-    from reana_client.api.client import current_rs_api_client, list_files
+    Examples:
+
+    	 $ reana-client ls --workflow myanalysis.42
+
+    	 $ reana-client ls --workflow myanalysis.42 --human-readable
+
+    	 $ reana-client ls --workflow myanalysis.42 'data/*root*'
+
+    	 $ reana-client ls --workflow myanalysis.42 --filter name=hello
+    """
+    from reana_client.api.client import list_files
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
-    search_filter = None
-    headers = ["name", "size", "last-modified"]
-    if filters:
-        _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
-        logging.info('Workflow "{}" selected'.format(workflow))
         try:
-            response = list_files(
-                workflow, access_token, filename, page, size, search_filter
-            )
+            headers = ["name", "size", "last-modified"]
+            search_filter = None
+            if filters:
+                _, search_filter = parse_filter_parameters(filters, headers)
+            
+            parameters = {
+                "page": page,
+                "size": size,
+                "search": search_filter,
+                "file_name": filename,
+            }
+            
+            response = list_files(workflow, access_token, **parameters)
+            
+            if not response:
+                display_message("No files found.", msg_type="error")
+                sys.exit(1)
+
             data = []
-            file_path = get_path_from_operation_id(
-                current_rs_api_client.swagger_spec.spec_dict["paths"], "download_file"
-            )
-            urls = []
             for file_ in response:
                 if not file_["name"].startswith(FILES_BLACKLIST):
                     data.append(
-                        list(
-                            map(
-                                str,
-                                [
-                                    file_["name"],
-                                    file_["size"][human_readable_or_raw],
-                                    file_["last-modified"],
-                                ],
-                            )
-                        )
+                        [
+                            file_["name"],
+                            file_["size"][human_readable_or_raw],
+                            file_["last-modified"],
+                        ]
                     )
+
+            if output_format == JSON:
+                display_formatted_output(data, headers, _format, JSON)
+            elif output_format == URL:
+                workflow_id = get_path_from_operation_id(workflow)
+                base_url = ctx.obj.reana_server_url
+                urls = []
+                for file_ in response:
                     urls.append(
-                        ctx.obj.reana_server_url
-                        + file_path.format(
-                            workflow_id_or_name=workflow, file_name=file_["name"]
+                        "{}/api/workflows/{}/workspace/{}".format(
+                            base_url, workflow_id, file_["name"]
                         )
                     )
-            if output_format == URL:
-                display_message("\n".join(urls))
+                click.echo("\n".join(urls))
             else:
-                display_formatted_output(data, headers, _format, output_format)
+                click_table_printer(headers, _format, data)
 
         except Exception as e:
             logging.debug(traceback.format_exc())
             logging.debug(str(e))
-
             display_message(
-                "Something went wrong while retrieving file list"
-                " for workflow {0}:\n{1}".format(workflow, str(e)),
+                "File listing failed: \n{}".format(e),
                 msg_type="error",
             )
             sys.exit(1)
@@ -198,7 +197,8 @@ def download_files(
     """
     from reana_client.api.client import download_file, get_workflow_specification
 
-    def display_files_content(binary_file: bytes, multiple_files_zipped: bool) -> None:
+    def display_files_content(binary_file: bytes, multiple_files_zipped: bool
+        ) ->None:
         """Write file(s) content to the standard output.
 
         :param binary_file: The file(s) to print to the standard output.
@@ -206,12 +206,14 @@ def download_files(
             file or a zip archive containing multiple files.
         """
         if multiple_files_zipped:
+            # Handle zip file case
             with zipfile.ZipFile(io.BytesIO(binary_file)) as zip_file:
-                for entry in zip_file.infolist():
-                    if not entry.is_dir():
-                        click.echo(zip_file.read(entry), nl=False)
+                for file_name in zip_file.namelist():
+                    with zip_file.open(file_name) as file_in_zip:
+                        sys.stdout.buffer.write(file_in_zip.read())
         else:
-            click.echo(binary_file, nl=False)
+            # Handle single file case
+            sys.stdout.buffer.write(binary_file)
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
@@ -358,9 +360,16 @@ def upload_files(  # noqa: C901
                     ]
                     files_from_directories.extend(filenames_full_path)
 
-            def _filter_files(
-                files: List[str], paths_spec: pathspec.PathSpec
-            ) -> List[str]:
+            def _filter_files(files: List[str], paths_spec: pathspec.PathSpec) -> List[str]:
+                """Filter out files that match patterns in the pathspec.
+    
+                Args:
+                    files: List of file paths to filter.
+                    paths_spec: Pathspec containing patterns to match against.
+        
+                Returns:
+                    List of file paths that don't match any patterns in the pathspec.
+                """
                 return [file for file in files if not paths_spec.match_file(file)]
 
             try:
