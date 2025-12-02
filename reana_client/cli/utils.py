@@ -179,8 +179,8 @@ def parse_filter_parameters(filters, filter_names) -> Tuple[List[str], str]:
             if "=" in item:
                 filter_name = item.split("=")[0].lower()
                 filter_value = item.split("=")[1]
-                if filter_name == "status" and filter_name in filter_names:
-                    if filter_value in RUN_STATUSES:
+                if filter_name == "status" and filter_value in RUN_STATUSES:
+                    if filter_name in filter_names:
                         status_filters.append(filter_value)
                     else:
                         display_message(
@@ -210,7 +210,7 @@ def parse_filter_parameters(filters, filter_names) -> Tuple[List[str], str]:
         return status_filters, search_filters
     except ValueError as e:
         display_message(
-            "Wrong filter format \n{0}".format(e.message),
+            "Wrong filter format \n{0}".format(str(e)),
             msg_type="error",
         )
 
