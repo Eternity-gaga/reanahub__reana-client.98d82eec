@@ -327,9 +327,6 @@ def upload_file(workflow, file_, file_name, access_token):
     from reana_client.utils import get_api_url
 
     try:
-        endpoint = current_rs_api_client.api.upload_file.operation.path_name.format(
-            workflow_id_or_name=workflow
-        )
         http_response = requests.post(
             urljoin(get_api_url(), endpoint),
             data=file_,
