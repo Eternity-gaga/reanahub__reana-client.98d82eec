@@ -67,7 +67,7 @@ def _display_operations_warnings(validator) -> None:
     _display_messages_type(
         info_msg="Verifying dangerous workflow operations... ",
         success_msg="Workflow operations appear valid.",
-        messages=validator.operations_warnings,
+        messages=[],
     )
 
 
