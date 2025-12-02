@@ -110,25 +110,15 @@ def get_workflow_name_and_run_number(workflow_name):
         If name does not contain a valid run number, name without run number
         is returned.
     """
-    # Try to split a dot-separated string.
-    try:
-        name, run_number = workflow_name.split(".", 1)
-
+    components = workflow_name.split('.')
+    if len(components) > 1:
         try:
-            float(run_number)
+            run_number = int(components[-1])
+            workflow_name_without_run_number = '.'.join(components[:-1])
+            return (workflow_name_without_run_number, run_number)
         except ValueError:
-            # `workflow_name` was split, so it is a dot-separated string
-            # but it didn't contain a valid `run_number`.
-            # Assume that this dot-separated string is the name of
-            # the workflow and return just this without a `run_number`.
-            return workflow_name, ""
-
-        return name, run_number
-
-    except ValueError:
-        # Couldn't split. Probably not a dot-separated string.
-        # Return the name given as parameter without a `run_number`.
-        return workflow_name, ""
+            pass
+    return (workflow_name, None)
 
 
 def get_workflow_duration(workflow: Dict) -> Optional[int]:
