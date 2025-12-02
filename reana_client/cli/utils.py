@@ -96,13 +96,16 @@ def check_connection(func):
     def wrapper(*args, **kwargs):
         from reana_client.utils import get_api_url
 
-        api_url = get_api_url()
-        if not api_url:
-            display_message(
-                "REANA client is not connected to any REANA cluster.",
-                msg_type="error",
-            )
-            sys.exit(1)
+        try:
+            api_url = get_api_url()
+            if not api_url:
+                display_message(
+                    "REANA client is not connected to any REANA cluster.",
+                    msg_type="error",
+                )
+                sys.exit(1)
+        except:
+            pass
         return func(*args, **kwargs)
 
     return wrapper
