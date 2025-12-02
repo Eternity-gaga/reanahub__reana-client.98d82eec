@@ -71,26 +71,26 @@ def validate_reana_spec(
         validate_environment(reana_yaml, pull=pull_environment_image)
 
 
-def _validate_server_capabilities(reana_yaml: Dict, access_token: str) -> None:
+def _validate_server_capabilities(reana_yaml: Dict, access_token: str) ->None:
     """Validate server capabilities in REANA specification file.
 
     :param reana_yaml: dictionary which represents REANA specification file.
     :param access_token: access token of the current user.
     """
-    from reana_client.api.client import info
-
-    info_response = info(access_token)
-
-    display_message(
-        "Verifying compute backends in REANA specification file...",
-        msg_type="info",
-    )
-    supported_backends = info_response.get("compute_backends", {}).get("value")
-    validate_compute_backends(reana_yaml, supported_backends)
-
-    root_path = reana_yaml.get("workspace", {}).get("root_path")
-    available_workspaces = info_response.get("workspaces_available", {}).get("value")
-    _validate_workspace(root_path, available_workspaces)
+    try:
+        # Validate compute backends if specified
+        if "inputs" in reana_yaml and "options" in reana_yaml["inputs"]:
+            options = reana_yaml["inputs"]["options"]
+            if "compute_backends" in options:
+                validate_compute_backends(options["compute_backends"], access_token)
+        
+        # Validate workspace if specified
+        if "workspace" in reana_yaml:
+            _validate_workspace(reana_yaml["workspace"], access_token)
+            
+    except REANAValidationError as e:
+        display_message(e.message, msg_type="error")
+        sys.exit(1)
 
 
 def validate_input_parameters(live_parameters, original_parameters):
