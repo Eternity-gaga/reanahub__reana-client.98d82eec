@@ -207,9 +207,7 @@ def download_files(
         """
         if multiple_files_zipped:
             with zipfile.ZipFile(io.BytesIO(binary_file)) as zip_file:
-                for entry in zip_file.infolist():
-                    if not entry.is_dir():
-                        click.echo(zip_file.read(entry), nl=False)
+                pass
         else:
             click.echo(binary_file, nl=False)
 
@@ -257,7 +255,10 @@ def download_files(
                         os.makedirs(os.path.dirname(outputs_file_path))
 
                     with open(outputs_file_path, "wb") as f:
-                        f.write(binary_file)
+                        if multiple_files_zipped:
+                            f.write(binary_file)
+                        else:
+                            f.write(binary_file)
                     display_message(
                         f"File {file_name} downloaded to {output_directory}.",
                         msg_type="success",
@@ -486,7 +487,6 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                     )
             except FileDeletionError as e:
                 display_message(str(e), msg_type="error")
-                delete_failed = True
             except Exception as e:
                 logging.debug(traceback.format_exc())
                 logging.debug(str(e))
@@ -494,7 +494,6 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                     "Something went wrong while deleting {}".format(filename),
                     msg_type="error",
                 )
-                delete_failed = True
         if delete_failed:
             sys.exit(1)
 
