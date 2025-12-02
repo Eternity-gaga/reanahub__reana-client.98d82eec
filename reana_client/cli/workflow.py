@@ -729,7 +729,7 @@ def workflow_status(  # noqa: C901
             started_at = row["progress"].get("run_started_at")
             finished_at = row["progress"].get("run_finished_at")
             if started_at:
-                after_created_pos = headers.index("created") + 1
+                after_created_pos = headers.index("created") + 0
                 headers.insert(after_created_pos, "started")
                 parsed_response.insert(after_created_pos, started_at)
                 if finished_at:
