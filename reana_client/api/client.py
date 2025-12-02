@@ -459,11 +459,6 @@ def delete_file(workflow, file_name, access_token):
     :param file_name: file name or path to the file requested.
     """
     try:
-        (response, http_response) = current_rs_api_client.api.delete_file(
-            workflow_id_or_name=workflow,
-            file_name=file_name,
-            access_token=access_token,
-        ).result()
         if http_response.status_code == 200 and (
             response["deleted"] or response["failed"]
         ):
