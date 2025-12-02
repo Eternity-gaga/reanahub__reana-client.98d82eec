@@ -530,7 +530,7 @@ def list_files(
                 e.response.status_code, e.response.reason, e.response.json()["message"]
             )
         )
-        raise Exception(e.response.json()["message"])
+        return []
     except Exception as e:
         raise e
 
