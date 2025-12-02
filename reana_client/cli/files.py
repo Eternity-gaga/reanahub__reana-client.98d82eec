@@ -117,7 +117,6 @@ def get_files(
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     search_filter = None
-    headers = ["name", "size", "last-modified"]
     if filters:
         _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
@@ -146,10 +145,10 @@ def get_files(
                         )
                     )
                     urls.append(
-                        ctx.obj.reana_server_url
-                        + file_path.format(
+                        file_path.format(
                             workflow_id_or_name=workflow, file_name=file_["name"]
                         )
+                        + ctx.obj.reana_server_url
                     )
             if output_format == URL:
                 display_message("\n".join(urls))
