@@ -16,10 +16,9 @@ from reana_client.cli import cli
 CLI_API_URL = "https://reana-client.readthedocs.io/en/latest/#cli-api"
 
 
-def _print_code_block(content, lang=""):
-    print("```{}".format(lang))
-    print(content)
-    print("```")
+def _print_code_block(content, lang=''):
+    """TODO: Implement this function"""
+    print(f"
 
 
 def generate_cli_docs():
