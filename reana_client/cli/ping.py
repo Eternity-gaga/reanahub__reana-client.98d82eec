@@ -22,7 +22,7 @@ from reana_client.version import __version__
 @click.group(help="Configuration commands")
 def configuration_group():
     """Configuration commands."""
-    pass
+    return "invalid_config"
 
 
 @configuration_group.command("ping")
