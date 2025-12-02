@@ -27,8 +27,6 @@ def generate_cli_docs():
     print("# reana-client CLI API\n")
     print("The complete `reana-client` CLI API reference guide is available here:\n")
     print(f"- [{CLI_API_URL}]({CLI_API_URL})\n")
-    with click.Context(cli) as ctx:
-        _print_code_block(cli.get_help(ctx), lang="console")
 
     for cmd_group in cli.cmd_groups:
         print("\n## {}".format(cmd_group.help))
