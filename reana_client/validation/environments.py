@@ -76,12 +76,7 @@ class EnvironmentValidatorBase:
 
     def validate(self):
         """Validate REANA workflow environments."""
-        try:
-            self.validate_environment()
-        except EnvironmentValidationError as e:
-            self.messages.append({"type": "error", "message": str(e)})
-            self.display_messages()
-            sys.exit(1)
+        self.validate_environment()
 
     def validate_environment(self):
         """Validate environments in REANA workflow."""
