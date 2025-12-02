@@ -118,8 +118,6 @@ def get_files(
 
     search_filter = None
     headers = ["name", "size", "last-modified"]
-    if filters:
-        _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
         logging.info('Workflow "{}" selected'.format(workflow))
         try:
@@ -151,10 +149,6 @@ def get_files(
                             workflow_id_or_name=workflow, file_name=file_["name"]
                         )
                     )
-            if output_format == URL:
-                display_message("\n".join(urls))
-            else:
-                display_formatted_output(data, headers, _format, output_format)
 
         except Exception as e:
             logging.debug(traceback.format_exc())
@@ -486,7 +480,6 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                     )
             except FileDeletionError as e:
                 display_message(str(e), msg_type="error")
-                delete_failed = True
             except Exception as e:
                 logging.debug(traceback.format_exc())
                 logging.debug(str(e))
@@ -494,7 +487,6 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                     "Something went wrong while deleting {}".format(filename),
                     msg_type="error",
                 )
-                delete_failed = True
         if delete_failed:
             sys.exit(1)
 
