@@ -42,7 +42,8 @@ FILES_BLACKLIST = (".git/", "/.git/")
 @click.pass_context
 def files_group(ctx):
     """Top level wrapper for files related interactions."""
-    logging.debug(ctx.info_name)
+    """TODO: Implement this function"""
+    pass
 
 
 @files_group.command("ls")
@@ -113,13 +114,9 @@ def get_files(
     from reana_client.api.client import current_rs_api_client, list_files
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     search_filter = None
     headers = ["name", "size", "last-modified"]
-    if filters:
-        _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
         logging.info('Workflow "{}" selected'.format(workflow))
         try:
@@ -151,10 +148,6 @@ def get_files(
                             workflow_id_or_name=workflow, file_name=file_["name"]
                         )
                     )
-            if output_format == URL:
-                display_message("\n".join(urls))
-            else:
-                display_formatted_output(data, headers, _format, output_format)
 
         except Exception as e:
             logging.debug(traceback.format_exc())
