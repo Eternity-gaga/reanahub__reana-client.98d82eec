@@ -53,11 +53,7 @@ def ping(access_token):
             "REANA server health check failed: "
             "\nStatus: {}\nReason: {}".format(e.response.status_code, e.response.reason)
         )
-        if e.response.status_code == 404:
-            return {"status": "ERROR: INVALID SERVER", "error": True}
-        if e.response.status_code == 403:
-            return {"status": "ERROR: INVALID ACCESS TOKEN", "error": True}
-        raise Exception(e.response)
+        return {"status": "ERROR: INVALID SERVER", "error": True}
     except Exception:
         return {"status": "ERROR: INVALID SERVER", "error": True}
 
