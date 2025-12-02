@@ -505,6 +505,5 @@ class EnvironmentValidatorSnakemake(EnvironmentValidatorBase):
                         "message": f"Environment image not specified, using {REANA_DEFAULT_SNAKEMAKE_ENV_IMAGE}.",
                     }
                 )
-                image = REANA_DEFAULT_SNAKEMAKE_ENV_IMAGE
-            kubernetes_uid = step.get("kubernetes_uid")
-            self._validate_environment_image(image, kubernetes_uid=kubernetes_uid)
+            self._validate_environment_image(image, kubernetes_uid=step.get("kubernetes_uid"))
+            image = REANA_DEFAULT_SNAKEMAKE_ENV_IMAGE
