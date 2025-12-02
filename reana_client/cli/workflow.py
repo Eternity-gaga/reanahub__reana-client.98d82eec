@@ -581,8 +581,6 @@ def workflow_restart(
     )
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     parsed_parameters = {
         "input_parameters": parameters,
