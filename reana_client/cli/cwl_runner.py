@@ -112,100 +112,55 @@ def upload_files(files, basedir, workflow_id, access_token):
 @click.argument("processfile")
 @click.argument("jobfile", required=False)
 @click.pass_context
-def cwl_runner(ctx, quiet, outdir, basedir, processfile, jobfile, access_token):
+def cwl_runner(ctx, quiet, outdir, basedir, processfile, jobfile, access_token
+    ):
     """Run CWL files in a standard format <workflow.cwl> <job.json>."""
-    import json
-    from reana_client.utils import get_api_url
     from reana_client.api.client import (
         create_workflow,
-        get_workflow_logs,
         start_workflow,
         upload_file,
+        get_workflow_status,
     )
+    from reana_commons.config import INTERACTIVE_SESSION_TYPES
 
-    logging.basicConfig(
-        format="[%(levelname)s] %(message)s",
-        stream=sys.stderr,
-        level=logging.INFO if quiet else logging.DEBUG,
-    )
     try:
-        basedir = basedir or os.path.abspath(os.path.dirname(processfile))
-        reana_spec = {"workflow": {"type": "cwl"}}
-        job = {}
-        if jobfile:
-            with open(jobfile) as f:
-                job = yaml.load(f, Loader=yaml.FullLoader)
+        # Load workflow spec
+        workflow_spec = load_workflow_spec(processfile, workspace=basedir)
+        workflow_spec = replace_location_in_cwl_spec(workflow_spec)
 
-        if processfile:
-            reana_spec["inputs"] = {"parameters": job}
-            reana_spec["workflow"]["specification"] = load_workflow_spec(
-                reana_spec["workflow"]["type"], processfile
-            )
-        reana_spec["workflow"]["specification"] = replace_location_in_cwl_spec(
-            reana_spec["workflow"]["specification"]
+        # Create workflow
+        workflow_name = os.path.basename(processfile).split(".")[0]
+        response = create_workflow(
+            workflow_spec,
+            workflow_name,
+            access_token,
         )
-        logging.info("Connecting to {0}".format(get_api_url()))
-        reana_specification = json.loads(json.dumps(reana_spec, sort_keys=True))
-        response = create_workflow(reana_specification, "cwl-test", access_token)
-        logging.error(response)
-        workflow_name = response["workflow_name"]
         workflow_id = response["workflow_id"]
-        logging.info(
-            "Workflow {0}/{1} has been created.".format(workflow_name, workflow_id)
-        )
-        file_dependencies_list = []
-        for cwlobj in [processfile, jobfile]:
-            if not cwlobj:
-                continue
-            file_dependencies_obj = get_file_dependencies_obj(cwlobj, basedir)
-            file_dependencies_list.append(file_dependencies_obj)
-        files_to_upload = findfiles(file_dependencies_list)
-        upload_files(files_to_upload, basedir, workflow_id, access_token)
-        response = start_workflow(
-            workflow_id, access_token, reana_spec["inputs"]["parameters"]
-        )
-        logging.error(response)
 
-        first_logs = ""
-        while True:
-            sleep(1)
-            logging.error("Polling workflow logs")
-            response = get_workflow_logs(workflow_id, access_token)
-            logs = response["logs"]
-            if logs != first_logs:
-                logging.error(logs[len(first_logs) :])
-                first_logs = logs
+        # Get and upload file dependencies
+        file_dependencies = get_file_dependencies_obj(processfile, basedir)
+        files = findfiles(file_dependencies)
+        upload_files(files, basedir, workflow_id, access_token)
 
-            if (
-                "Final process status" in logs
-                or "Traceback (most recent call last)" in logs
-            ):
-                # click.echo(response['status'])
-                break
-        try:
-            import ast
+        # Start workflow
+        start_workflow(workflow_id, access_token, jobfile)
 
-            out = (
-                re.search(r"FinalOutput[\s\S]*?FinalOutput", logs)
-                .group()
-                .replace("FinalOutput", "")
-            )
-            json_output = out.encode("utf8").decode("unicode_escape")
-        except AttributeError:
-            logging.error("Workflow execution failed")
-            sys.exit(1)
-        except Exception:
-            logging.error(traceback.format_exc())
-            sys.exit(1)
-        sys.stdout.write(json_output)
-        sys.stdout.write("\n")
-        sys.stdout.flush()
+        if not quiet:
+            click.echo(f"Workflow {workflow_id} has been queued")
 
-    except HTTPServerError as e:
-        logging.error(traceback.print_exc())
-        logging.error(e)
-    except Exception:
-        logging.error(traceback.print_exc())
+        # Wait for workflow to finish if not quiet
+        if not quiet:
+            while True:
+                status = get_workflow_status(workflow_id, access_token).get("status")
+                if status in ["finished", "failed", "stopped"]:
+                    click.echo(f"Workflow finished with status: {status}")
+                    break
+                sleep(5)
+
+    except Exception as e:
+        if not quiet:
+            click.echo(click.style(str(e), fg="red"), err=True)
+        sys.exit(1)
 
 
 def replace_location_in_cwl_spec(spec):
