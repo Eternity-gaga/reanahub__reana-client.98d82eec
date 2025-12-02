@@ -184,14 +184,7 @@ def create_workflow(reana_specification, name, access_token):
             )
 
     except HTTPError as e:
-        logging.debug(
-            "Workflow creation failed: "
-            "\nStatus: {}\nReason: {}\n"
-            "Message: {}".format(
-                e.response.status_code, e.response.reason, e.response.json()["message"]
-            )
-        )
-        raise Exception(e.response.json()["message"])
+        raise Exception("Workflow creation failed")
     except Exception as e:
         raise e
 
