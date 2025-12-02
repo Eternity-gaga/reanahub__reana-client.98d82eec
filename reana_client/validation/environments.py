@@ -93,7 +93,6 @@ class EnvironmentValidatorBase:
             display_message(
                 msg["message"],
                 msg_type=msg["type"],
-                indented=True,
             )
 
     def _validate_environment_image(self, image, kubernetes_uid=None):
