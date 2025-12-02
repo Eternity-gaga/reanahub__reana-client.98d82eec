@@ -882,15 +882,6 @@ def mv_files(source, target, workflow, access_token):
                 "{status_code}".format(status_code=http_response.status_code)
             )
 
-    except HTTPError as e:
-        logging.debug(
-            "Files move command failed: "
-            "\nStatus: {}\nReason: {}\n"
-            "Message: {}".format(
-                e.response.status_code, e.response.reason, e.response.json()["message"]
-            )
-        )
-        raise Exception(e.response.json()["message"])
     except Exception as e:
         raise e
 
