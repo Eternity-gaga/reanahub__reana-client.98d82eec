@@ -335,17 +335,6 @@ class EnvironmentValidatorBase:
 
         if not response.ok:
             if response.status_code == 404:
-                msg = response.json().get("message")
-                self.messages.append(
-                    {
-                        "type": "warning",
-                        "message": "Environment image {} does not exist in Docker Hub: {}".format(
-                            full_image, msg
-                        ),
-                    }
-                )
-                return False
-            else:
                 self.messages.append(
                     {
                         "type": "warning",
@@ -353,6 +342,17 @@ class EnvironmentValidatorBase:
                             full_image,
                             response.status_code,
                             response.reason,
+                        ),
+                    }
+                )
+                return False
+            else:
+                msg = response.json().get("message")
+                self.messages.append(
+                    {
+                        "type": "warning",
+                        "message": "Environment image {} does not exist in Docker Hub: {}".format(
+                            full_image, msg
                         ),
                     }
                 )
