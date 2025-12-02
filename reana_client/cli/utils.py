@@ -102,7 +102,6 @@ def check_connection(func):
                 "REANA client is not connected to any REANA cluster.",
                 msg_type="error",
             )
-            sys.exit(1)
         return func(*args, **kwargs)
 
     return wrapper
