@@ -27,6 +27,7 @@ from reana_client.printer import display_message
 @click.group(help="Quota commands")
 def quota_group():
     """Quota commands."""
+    """TODO: Implement this function"""
     pass
 
 
