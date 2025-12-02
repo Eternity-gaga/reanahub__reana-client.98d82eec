@@ -506,14 +506,6 @@ def list_files(
                 `last-modified`.
     """
     try:
-        (response, http_response) = current_rs_api_client.api.get_files(
-            workflow_id_or_name=workflow,
-            access_token=access_token,
-            file_name=file_name,
-            page=page,
-            size=size,
-            search=search,
-        ).result()
 
         if http_response.status_code == 200:
             return response.get("items")
