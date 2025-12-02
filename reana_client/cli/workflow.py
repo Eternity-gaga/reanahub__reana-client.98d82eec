@@ -957,50 +957,57 @@ def workflow_logs(
 )
 @add_access_token_options_not_required
 @click.pass_context
-def workflow_validate(
-    ctx, file, environments, pull, server_capabilities, access_token
-):  # noqa: D301
+def workflow_validate(ctx, file, environments, pull, server_capabilities,
+    access_token):
     """Validate workflow specification file.
 
     The ``validate`` command allows to check syntax and validate the reana.yaml
     workflow specification file.
 
-    Examples:\n
-    \t $ reana-client validate -f reana.yaml
+    Examples:
+
+    	 $ reana-client validate -f reana.yaml
     """
-    if server_capabilities:
-        if access_token:
-            check_connection(lambda: None)()
-        else:
-            display_message(ERROR_MESSAGES["missing_access_token"], msg_type="error")
-            ctx.exit(1)
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
     try:
-        load_validate_reana_spec(
-            click.format_filename(file),
+        specification_filename = click.format_filename(file)
+        reana_specification = load_validate_reana_spec(
+            specification_filename,
             access_token=access_token,
-            skip_validate_environments=not environments,
-            pull_environment_image=pull,
+            skip_validation=False,
+            environments=environments,
+            pull=pull,
             server_capabilities=server_capabilities,
         )
-
-    except (ValidationError, REANAValidationError) as e:
-        logging.debug(traceback.format_exc())
-        logging.debug(str(e))
         display_message(
-            "{0} is not a valid REANA specification:\n{1}".format(
-                click.format_filename(file), e.message
+            "File {filename} is a valid REANA specification file.".format(
+                filename=specification_filename
+            ),
+            msg_type="success",
+        )
+    except ValidationError as e:
+        logging.debug(traceback.format_exc())
+        display_message(
+            "File {filename} is not a valid REANA specification file:\n{error}".format(
+                filename=specification_filename, error=e.message
+            ),
+            msg_type="error",
+        )
+        sys.exit(1)
+    except REANAValidationError as e:
+        logging.debug(traceback.format_exc())
+        display_message(
+            "Validation error in {filename}:\n{error}".format(
+                filename=specification_filename, error=str(e)
             ),
             msg_type="error",
         )
         sys.exit(1)
     except Exception as e:
         logging.debug(traceback.format_exc())
-        logging.debug(str(e))
         display_message(
-            "Something went wrong when trying to validate {}".format(file),
+            "Cannot validate {filename}:\n{error}".format(
+                filename=specification_filename, error=str(e)
+            ),
             msg_type="error",
         )
         sys.exit(1)
