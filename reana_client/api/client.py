@@ -867,12 +867,6 @@ def mv_files(source, target, workflow, access_token):
     :param access_token: token of user.
     """
     try:
-        (response, http_response) = current_rs_api_client.api.move_files(
-            source=source,
-            target=target,
-            workflow_id_or_name=workflow,
-            access_token=access_token,
-        ).result()
 
         if http_response.status_code == 200:
             return response
