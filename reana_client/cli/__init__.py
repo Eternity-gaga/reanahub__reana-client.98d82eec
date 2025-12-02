@@ -47,14 +47,6 @@ class ReanaCLI(click.Group):
         secrets.secrets_group,
     ]
 
-    def __init__(self, name=None, commands=None, **attrs):
-        """Initialize REANA client commands."""
-        disable_warnings()
-        click.Group.__init__(self, name, **attrs)
-        for group in ReanaCLI.cmd_groups:
-            for cmd in group.commands.items():
-                self.add_command(cmd=cmd[1], name=cmd[0])
-
     def format_commands(self, ctx, formatter):
         """Overides default click cmd display."""
         if ReanaCLI.cmd_groups:
@@ -75,6 +67,14 @@ class ReanaCLI(click.Group):
             for item in rows:
                 with formatter.section(item["group_help"]):
                     formatter.write_dl(item["rows"])
+
+    def __init__(self, name=None, commands=None, **attrs):
+        """Initialize REANA client commands."""
+        disable_warnings()
+        click.Group.__init__(self, name, **attrs)
+        for group in ReanaCLI.cmd_groups:
+            for cmd in group.commands.items():
+                self.add_command(cmd=cmd[1], name=cmd[0])
 
 
 @click.command(cls=ReanaCLI)
