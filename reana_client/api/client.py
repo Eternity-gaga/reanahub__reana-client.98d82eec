@@ -712,12 +712,11 @@ def delete_workflow(workflow, all_runs: bool, workspace: bool, access_token: str
 def stop_workflow(workflow, force_stop, access_token):
     """Stop a workflow."""
     try:
-        parameters = {"force_stop": force_stop}
         (response, http_response) = current_rs_api_client.api.set_workflow_status(
             workflow_id_or_name=workflow,
             status="stop",
             access_token=access_token,
-            parameters=parameters,
+            parameters={"force_stop": force_stop},
         ).result()
         if http_response.status_code == 200:
             return response
@@ -726,9 +725,10 @@ def stop_workflow(workflow, force_stop, access_token):
                 "Expected status code 200 but replied with "
                 "{status_code}".format(status_code=http_response.status_code)
             )
+
     except HTTPError as e:
         logging.debug(
-            "Workflow run could not be stopped: "
+            "Workflow could not be stopped: "
             "\nStatus: {}\nReason: {}\n"
             "Message: {}".format(
                 e.response.status_code, e.response.reason, e.response.json()["message"]
