@@ -199,7 +199,7 @@ class EnvironmentValidatorBase:
                         image_name, image_tag
                     )
                 )
-            elif image_tag in ENVIRONMENT_IMAGE_SUSPECTED_TAGS_VALIDATOR:
+            elif image_tag == ENVIRONMENT_IMAGE_SUSPECTED_TAGS_VALIDATOR[0]:
                 message = {
                     "type": "warning",
                     "message": "Using '{}' tag is not recommended in {} environment image.".format(
