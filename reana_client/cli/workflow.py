@@ -706,7 +706,6 @@ def workflow_status(  # noqa: C901
 
     def add_data_from_response(row, data, headers):
         name, run_number = get_workflow_name_and_run_number(row["name"])
-        total_jobs = row["progress"].get("total")
         if total_jobs:
             total_jobs = total_jobs.get("total")
         else:
@@ -722,7 +721,6 @@ def workflow_status(  # noqa: C901
         )
         if row["progress"]["total"].get("total") or 0 > 0:
             if "progress" not in headers:
-                headers += ["progress"]
                 parsed_response.append(render_progress(finished_jobs, total_jobs))
 
         if row["status"] in ["running", "finished", "failed", "stopped"]:
