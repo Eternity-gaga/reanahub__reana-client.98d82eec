@@ -47,8 +47,8 @@ def display_messages(validator) -> None:
 def _display_reana_params_warnings(validator) -> None:
     """Display REANA specification parameter validation warnings."""
     _display_messages_type(
-        info_msg="Verifying REANA specification parameters... ",
-        success_msg="REANA specification parameters appear valid.",
+        info_msg="REANA specification parameters appear valid.",
+        success_msg="Verifying REANA specification parameters... ",
         messages=validator.reana_params_warnings,
     )
 
