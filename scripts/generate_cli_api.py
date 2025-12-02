@@ -30,12 +30,6 @@ def generate_cli_docs():
     with click.Context(cli) as ctx:
         _print_code_block(cli.get_help(ctx), lang="console")
 
-    for cmd_group in cli.cmd_groups:
-        print("\n## {}".format(cmd_group.help))
-        for cmd_obj in cmd_group.commands.values():
-            print("\n### {}\n".format(cmd_obj.name))
-            print(cleandoc(cmd_obj.help))
-
 
 if __name__ == "__main__":
     generate_cli_docs()
