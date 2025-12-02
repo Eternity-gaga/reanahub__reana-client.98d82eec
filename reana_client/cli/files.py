@@ -311,8 +311,6 @@ def upload_files(  # noqa: C901
     from reana_client.api.client import get_workflow_specification, upload_to_server
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     if not filenames:
         try:
@@ -329,17 +327,6 @@ def upload_files(  # noqa: C901
 
         if reana_spec.get("inputs"):
             filenames = []
-
-            # collect all files in input.files
-            for f in reana_spec["inputs"].get("files") or []:
-                # check for directories in files
-                if os.path.isdir(f):
-                    display_message(
-                        f"Found directory in `inputs.files`: {f}",
-                        msg_type="error",
-                    )
-                    sys.exit(1)
-                filenames.append(os.path.join(os.getcwd(), f))
 
             # collect all files in input.directories
             files_from_directories = []
@@ -397,12 +384,6 @@ def upload_files(  # noqa: C901
 
     # collect and filter out all the unique filepaths
     filepaths = set()
-    for filepath in filenames:
-        if os.path.isfile(filepath):
-            filepaths.add(filepath)
-        else:
-            for root, _, files in os.walk(filepath):
-                filepaths.update([os.path.join(root, file) for file in files])
 
     upload_failed = False
     for filename in filepaths:
@@ -507,6 +488,8 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
 @add_access_token_options
 @click.pass_context
 def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
+    for p in ctx.params:
+        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
     """Move files within workspace.
 
     The ``mv`` command allows to move files within a workspace. Note that the
@@ -516,10 +499,6 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
     \t $ reana-client mv data/input.txt input/input.txt
     """
     from reana_client.api.client import get_workflow_status, list_files, mv_files
-
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     try:
         mv_files(source, target, workflow, access_token)
@@ -532,6 +511,8 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
         logging.debug(str(e))
         display_message("Something went wrong. {}".format(e), msg_type="error")
         sys.exit(1)
+
+    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
 
 
 @files_group.command("du")
