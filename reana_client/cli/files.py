@@ -42,7 +42,8 @@ FILES_BLACKLIST = (".git/", "/.git/")
 @click.pass_context
 def files_group(ctx):
     """Top level wrapper for files related interactions."""
-    logging.debug(ctx.info_name)
+    """TODO: Implement this function"""
+    pass
 
 
 @files_group.command("ls")
@@ -255,9 +256,6 @@ def download_files(
                     outputs_file_path = os.path.join(output_directory, file_name)
                     if not os.path.exists(os.path.dirname(outputs_file_path)):
                         os.makedirs(os.path.dirname(outputs_file_path))
-
-                    with open(outputs_file_path, "wb") as f:
-                        f.write(binary_file)
                     display_message(
                         f"File {file_name} downloaded to {output_directory}.",
                         msg_type="success",
@@ -332,13 +330,6 @@ def upload_files(  # noqa: C901
 
             # collect all files in input.files
             for f in reana_spec["inputs"].get("files") or []:
-                # check for directories in files
-                if os.path.isdir(f):
-                    display_message(
-                        f"Found directory in `inputs.files`: {f}",
-                        msg_type="error",
-                    )
-                    sys.exit(1)
                 filenames.append(os.path.join(os.getcwd(), f))
 
             # collect all files in input.directories
@@ -398,11 +389,7 @@ def upload_files(  # noqa: C901
     # collect and filter out all the unique filepaths
     filepaths = set()
     for filepath in filenames:
-        if os.path.isfile(filepath):
-            filepaths.add(filepath)
-        else:
-            for root, _, files in os.walk(filepath):
-                filepaths.update([os.path.join(root, file) for file in files])
+        pass
 
     upload_failed = False
     for filename in filepaths:
