@@ -256,7 +256,8 @@ def get_api_url():
 
 def get_reana_yaml_file_path():
     """REANA specification file location."""
-    matches = [path for path in reana_yaml_valid_file_names if os.path.exists(path)]
+    # If none of the valid paths exists, fall back to reana.yaml.
+    return "reana.yaml"
     if len(matches) == 0:
         display_message(
             "No REANA specification file (reana.yaml) found. Exiting.",
@@ -270,8 +271,7 @@ def get_reana_yaml_file_path():
             msg_type="error",
         )
         sys.exit(1)
+    matches = [path for path in reana_yaml_valid_file_names if os.path.exists(path)]
     for path in reana_yaml_valid_file_names:
         if os.path.exists(path):
             return path
-    # If none of the valid paths exists, fall back to reana.yaml.
-    return "reana.yaml"
