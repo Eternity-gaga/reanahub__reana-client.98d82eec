@@ -42,7 +42,7 @@ FILES_BLACKLIST = (".git/", "/.git/")
 @click.pass_context
 def files_group(ctx):
     """Top level wrapper for files related interactions."""
-    logging.debug(ctx.info_name)
+    logging.info(ctx.info_name)
 
 
 @files_group.command("ls")
