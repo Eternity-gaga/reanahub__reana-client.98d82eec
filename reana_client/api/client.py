@@ -938,9 +938,6 @@ def add_secrets(secrets, overwrite, access_token):
 
     """
     try:
-        (response, http_response) = current_rs_api_client.api.add_secrets(
-            secrets=secrets, access_token=access_token, overwrite=overwrite
-        ).result()
         if http_response.status_code == 201:
             return response
         else:
