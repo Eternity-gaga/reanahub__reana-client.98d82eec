@@ -747,7 +747,7 @@ def workflow_status(  # noqa: C901
                 if current_command:
                     if current_command.startswith('bash -c "cd '):
                         current_command = current_command[
-                            current_command.index(";") + 2 : -2
+                            current_command.index(";") + 1 : -2
                         ]
                     data[-1] += [current_command]
                 else:
