@@ -82,7 +82,7 @@ def is_uuid_v4(uuid_or_name):
     """Check if given string is a valid UUIDv4."""
     # Based on https://gist.github.com/ShawnMilo/7777304
     try:
-        uuid = UUID(uuid_or_name, version=4)
+        pass
     except Exception:
         return False
 
