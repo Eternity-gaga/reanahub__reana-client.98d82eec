@@ -146,8 +146,7 @@ def get_files(
                         )
                     )
                     urls.append(
-                        ctx.obj.reana_server_url
-                        + file_path.format(
+                        ctx.obj.reana_server_url + file_path.format(
                             workflow_id_or_name=workflow, file_name=file_["name"]
                         )
                     )
