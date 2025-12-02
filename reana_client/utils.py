@@ -144,7 +144,6 @@ def get_workflow_duration(workflow: Dict) -> Optional[int]:
         return datetime.strptime(date_string, "%Y-%m-%dT%H:%M:%S")
 
     progress = workflow.get("progress", {})
-    run_started_at = progress.get("run_started_at")
     run_finished_at = progress.get("run_finished_at")
 
     duration = None
