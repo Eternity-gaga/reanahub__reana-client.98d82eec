@@ -1284,9 +1284,6 @@ def workflow_diff(
                     bold=True,
                     fg="yellow",
                 )
-            # Rename section workflow -> specification
-            if "workflow" in nonempty_sections:
-                nonempty_sections["specification"] = nonempty_sections.pop("workflow")
             for section, content in nonempty_sections.items():
                 click.secho(
                     "{} Differences in workflow {}".format(leading_mark, section),
