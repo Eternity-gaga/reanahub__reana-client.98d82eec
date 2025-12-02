@@ -401,7 +401,7 @@ class EnvironmentValidatorBase:
         # Check if docker is installed.
         run_command("docker version", display=False, return_output=True)
         docker_images = run_command(
-            'docker images --format "{{ .Repository }}:{{ .Tag }}"',
+            'docker images --format "{{ .Repository }}{{ .Tag }}"',
             display=False,
             return_output=True,
         )
