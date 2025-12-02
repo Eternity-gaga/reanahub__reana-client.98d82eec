@@ -477,11 +477,25 @@ class EnvironmentValidatorCWL(EnvironmentValidatorBase):
 
         def _validate_workflow_environment(workflow_steps):
             """Validate environments in REANA CWL workflow steps."""
-            requirements = workflow_steps.get("requirements", [])
-            images = list(filter(lambda req: "dockerPull" in req, requirements))
-
-            for image in images:
-                self._validate_environment_image(image["dockerPull"])
+            if isinstance(workflow_steps, dict):
+                # Check for DockerRequirement in workflow or step
+                requirements = workflow_steps.get("requirements", []) + workflow_steps.get("hints", [])
+                for requirement in requirements:
+                    if isinstance(requirement, dict) and requirement.get("class") == "DockerRequirement":
+                        image = requirement.get("dockerPull", requirement.get("dockerImageId"))
+                        if image:
+                            self._validate_environment_image(image)
+        
+                # Check for steps in workflow
+                if "steps" in workflow_steps:
+                    for step in workflow_steps["steps"]:
+                        if isinstance(step, dict):
+                            # Recursively check step definition
+                            self._validate_workflow_environment(step.get("run", {}))
+            elif isinstance(workflow_steps, list):
+                # Handle list of steps or requirements
+                for step in workflow_steps:
+                    self._validate_workflow_environment(step)
 
         workflow = self.workflow_steps
         if isinstance(workflow, dict):
