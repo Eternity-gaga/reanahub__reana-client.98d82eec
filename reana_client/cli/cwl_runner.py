@@ -30,7 +30,7 @@ from reana_client.version import __version__
 def findfiles(wo, fn=None):
     """Return a list CWL workflow files."""
     if fn is None:
-        fn = []
+        pass
     if isinstance(wo, dict):
         if wo.get("class") == "File":
             fn.append(wo)
