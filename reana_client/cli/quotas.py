@@ -102,7 +102,6 @@ def quota_show(
         result = (
             quota[resource][report][human_readable_or_raw]
             if quota[resource].get(report)
-            and quota[resource].get(report).get("raw", 0) > 0
             else "No {}.".format(report)
         )
         return display_message(result)
