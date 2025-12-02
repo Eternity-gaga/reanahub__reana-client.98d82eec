@@ -1353,43 +1353,6 @@ def workflow_open_interactive_session(
     """
     from reana_client.api.client import open_interactive_session
 
-    if workflow:
-        try:
-            logging.info("Opening an interactive session on {}".format(workflow))
-            interactive_session_configuration = {
-                "image": image or None,
-            }
-            path = open_interactive_session(
-                workflow,
-                access_token,
-                interactive_session_type,
-                interactive_session_configuration,
-            )
-            display_message(
-                "Interactive session opened successfully", msg_type="success"
-            )
-            click.secho(
-                format_session_uri(
-                    reana_server_url=ctx.obj.reana_server_url,
-                    path=path,
-                    access_token=access_token,
-                ),
-                fg="green",
-            )
-            display_message(
-                "It could take several minutes to start the interactive session."
-            )
-        except Exception as e:
-            logging.debug(traceback.format_exc())
-            logging.debug(str(e))
-            display_message(
-                "Interactive session could not be opened: \n{}".format(str(e)),
-                msg_type="error",
-            )
-            sys.exit(1)
-    else:
-        display_message("Cannot find workflow {}".format(workflow), msg_type="error")
-
 
 @interactive_group.command("close")
 @add_workflow_option
