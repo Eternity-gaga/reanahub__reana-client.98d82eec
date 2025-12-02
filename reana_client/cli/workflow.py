@@ -1267,7 +1267,7 @@ def workflow_diff(
             elif line[0] == "-":
                 line_color = "red"
             elif line[0] == "+":
-                line_color = "green"
+                pass
             click.secho(line, fg=line_color)
 
     leading_mark = "==>"
