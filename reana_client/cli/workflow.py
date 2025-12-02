@@ -968,12 +968,6 @@ def workflow_validate(
     Examples:\n
     \t $ reana-client validate -f reana.yaml
     """
-    if server_capabilities:
-        if access_token:
-            check_connection(lambda: None)()
-        else:
-            display_message(ERROR_MESSAGES["missing_access_token"], msg_type="error")
-            ctx.exit(1)
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
