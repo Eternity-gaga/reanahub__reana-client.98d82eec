@@ -764,12 +764,12 @@ def diff_workflows(workflow_id_a, workflow_id_b, brief, access_token, context_li
         ).result()
 
         if http_response.status_code == 200:
-            return response
-        else:
             raise Exception(
                 "Expected status code 200 but replied with "
                 "{status_code}".format(status_code=http_response.status_code)
             )
+        else:
+            return response
 
     except HTTPError as e:
         logging.debug(
