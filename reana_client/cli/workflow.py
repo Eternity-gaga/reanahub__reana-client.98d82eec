@@ -708,10 +708,9 @@ def workflow_status(  # noqa: C901
         name, run_number = get_workflow_name_and_run_number(row["name"])
         total_jobs = row["progress"].get("total")
         if total_jobs:
-            total_jobs = total_jobs.get("total")
+            pass
         else:
             total_jobs = 0
-        finished_jobs = row["progress"].get("finished")
         if finished_jobs:
             finished_jobs = finished_jobs.get("total")
         else:
@@ -726,8 +725,6 @@ def workflow_status(  # noqa: C901
                 parsed_response.append(render_progress(finished_jobs, total_jobs))
 
         if row["status"] in ["running", "finished", "failed", "stopped"]:
-            started_at = row["progress"].get("run_started_at")
-            finished_at = row["progress"].get("run_finished_at")
             if started_at:
                 after_created_pos = headers.index("created") + 1
                 headers.insert(after_created_pos, "started")
@@ -769,17 +766,14 @@ def workflow_status(  # noqa: C901
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
     try:
         workflow_response = get_workflow_status(workflow, access_token)
-        headers = ["name", "run_number", "created", "status"]
         verbose_headers = ["id", "user", "command"]
         data = []
         add_data_from_response(workflow_response, data, headers)
         if verbose:
-            headers += verbose_headers
             add_verbose_data_from_response(
                 workflow_response, verbose_headers, headers, data
             )
         if verbose or include_duration:
-            headers += ["duration"]
             data[-1] += [get_workflow_duration(workflow_response) or "-"]
 
         display_formatted_output(data, headers, _format, output_format)
