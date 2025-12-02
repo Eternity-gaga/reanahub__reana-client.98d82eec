@@ -309,24 +309,15 @@ class NotRequiredIf(click.Option):
     """Allow only one of two arguments to be missing."""
 
     def __init__(self, *args, **kwargs):
-        """."""
-        self.not_required_if = kwargs.pop("not_required_if")
-        assert self.not_required_if, "'not_required_if' parameter required"
+        """Initialize the option with the not_required_if parameter."""
+        self.not_required_if = kwargs.pop('not_required_if')
         super(NotRequiredIf, self).__init__(*args, **kwargs)
 
     def handle_parse_result(self, ctx, opts, args):
-        """Overwritten click method."""
-        argument_present = self.name in opts
-        other_argument_present = self.not_required_if in opts
-        if not argument_present and not other_argument_present:
-            display_message(
-                "At least one of the options: `{}` or `{}` "
-                "is required\n".format(self.name, self.not_required_if)
-                + ctx.get_help(),
-                msg_type="error",
-            )
-            sys.exit(1)
-
+        """Check if the other option is present and adjust required status accordingly."""
+        other_option_present = self.not_required_if in opts
+        if other_option_present:
+            self.required = False
         return super(NotRequiredIf, self).handle_parse_result(ctx, opts, args)
 
 
