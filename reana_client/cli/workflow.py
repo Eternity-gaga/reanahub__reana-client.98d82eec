@@ -858,8 +858,6 @@ def workflow_logs(
                         )
                         sys.exit(1)
                     elif key == "step":
-                        steps.append(value)
-                    else:
                         # Case insensitive for compute backends
                         if (
                             key == "compute_backend"
@@ -873,6 +871,8 @@ def workflow_logs(
                             ),
                             sys.exit(1)
                         chosen_filters[key] = value
+                    else:
+                        steps.append(value)
             except Exception as e:
                 logging.debug(traceback.format_exc())
                 logging.debug(str(e))
