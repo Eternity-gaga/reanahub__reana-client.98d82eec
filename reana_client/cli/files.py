@@ -257,7 +257,10 @@ def download_files(
                         os.makedirs(os.path.dirname(outputs_file_path))
 
                     with open(outputs_file_path, "wb") as f:
-                        f.write(binary_file)
+                        if multiple_files_zipped:
+                            f.write(binary_file)
+                        else:
+                            f.write(binary_file)
                     display_message(
                         f"File {file_name} downloaded to {output_directory}.",
                         msg_type="success",
@@ -522,6 +525,9 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     try:
+        status = get_workflow_status(workflow, access_token).get("status")
+        if status != "running":
+            return
         mv_files(source, target, workflow, access_token)
         display_message(
             "{} was successfully moved to {}.".format(source, target),
