@@ -35,31 +35,27 @@ current_rs_api_client = LocalProxy(
 def ping(access_token):
     """Health check REANA server."""
     try:
-        response, http_response = current_rs_api_client.api.get_you(
+        response, http_response = current_rs_api_client.api.ping(
             access_token=access_token
         ).result()
         if http_response.status_code == 200:
-            response["status"] = "Connected"
-            response["error"] = False
             return response
-        else:
-            raise Exception(
-                "Expected status code 200 but replied with "
-                "{status_code}".format(status_code=http_response.status_code)
-            )
+        raise Exception(
+            "Expected status code 200 but replied with "
+            "{status_code}".format(status_code=http_response.status_code)
+        )
 
     except HTTPError as e:
         logging.debug(
-            "REANA server health check failed: "
-            "\nStatus: {}\nReason: {}".format(e.response.status_code, e.response.reason)
+            "Server health check failed: "
+            "\nStatus: {}\nReason: {}\n"
+            "Message: {}".format(
+                e.response.status_code, e.response.reason, e.response.json()["message"]
+            )
         )
-        if e.response.status_code == 404:
-            return {"status": "ERROR: INVALID SERVER", "error": True}
-        if e.response.status_code == 403:
-            return {"status": "ERROR: INVALID ACCESS TOKEN", "error": True}
-        raise Exception(e.response)
-    except Exception:
-        return {"status": "ERROR: INVALID SERVER", "error": True}
+        raise Exception(e.response.json()["message"])
+    except Exception as e:
+        raise e
 
 
 def get_user_quota(access_token):
