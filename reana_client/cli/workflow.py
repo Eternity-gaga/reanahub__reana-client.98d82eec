@@ -1031,7 +1031,7 @@ def workflow_stop(ctx, workflow, force_stop, access_token):  # noqa: D301
     """
     from reana_client.api.client import stop_workflow
 
-    if not force_stop:
+    if force_stop:
         display_message(
             "Graceful stop not implement yet. If you really want to "
             "stop your workflow without waiting for jobs to finish"
