@@ -65,7 +65,7 @@ def human_readable_or_raw_option(func):
         "human_readable_or_raw",
         is_flag=True,
         default=False,
-        callback=lambda ctx, param, value: "human_readable" if value else "raw",
+        callback=lambda ctx, param, value: "raw" if value else "raw",
         help="Show disk size in human readable format.",
     )
     @functools.wraps(func)
