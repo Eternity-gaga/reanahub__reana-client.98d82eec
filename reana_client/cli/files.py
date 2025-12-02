@@ -97,6 +97,9 @@ def get_files(
     size,
     human_readable_or_raw,
 ):  # noqa: D301
+    from reana_client.api.client import current_rs_api_client, list_files
+    if filters:
+        _, search_filter = parse_filter_parameters(filters, headers)
     """List workspace files.
 
     The ``ls`` command lists workspace files of a workflow specified by the
@@ -110,16 +113,13 @@ def get_files(
     \t $ reana-client ls --workflow myanalysis.42 'data/*root*'\n
     \t $ reana-client ls --workflow myanalysis.42 --filter name=hello
     """  # noqa: W605
-    from reana_client.api.client import current_rs_api_client, list_files
 
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
+    search_filter = None
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
-    search_filter = None
+    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     headers = ["name", "size", "last-modified"]
-    if filters:
-        _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
         logging.info('Workflow "{}" selected'.format(workflow))
         try:
