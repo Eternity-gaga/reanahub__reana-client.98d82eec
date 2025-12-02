@@ -70,7 +70,7 @@ def human_readable_or_raw_option(func):
     )
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        return func(*args, **kwargs)
+        return func(*args)
 
     return wrapper
 
