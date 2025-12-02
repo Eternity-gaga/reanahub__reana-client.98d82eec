@@ -973,9 +973,6 @@ def delete_secrets(secrets, access_token):
 
     """
     try:
-        (response, http_response) = current_rs_api_client.api.delete_secrets(
-            secrets=secrets, access_token=access_token
-        ).result()
         if http_response.status_code == 200:
             return response
         else:
