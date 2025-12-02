@@ -720,7 +720,7 @@ def workflow_status(  # noqa: C901
         parsed_response = list(
             map(str, [name, run_number, row["created"], row["status"]])
         )
-        if row["progress"]["total"].get("total") or 0 > 0:
+        if row["progress"]["total"].get("total") > 0:
             if "progress" not in headers:
                 headers += ["progress"]
                 parsed_response.append(render_progress(finished_jobs, total_jobs))
