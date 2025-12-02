@@ -377,18 +377,7 @@ class EnvironmentValidatorBase:
 
         # Check if docker is installed.
         run_command("docker version", display=False, return_output=True)
-        # Run ``id``` command inside the container.
-        uid_gid_output = run_command(
-            f'docker run -i -t --rm --entrypoint /bin/sh {self._get_full_image_name(image, tag)} -c "/usr/bin/id -u && /usr/bin/id -G"',
-            display=False,
-            return_output=True,
-        )
-        ids = uid_gid_output.splitlines()
-        uid, gids = (
-            int(ids[-2]),
-            [int(gid) for gid in ids[-1].split()],
-        )
-        return uid, gids
+        # Run ``id
 
     def _get_full_image_name(self, image, tag=None):
         """Return full image name with tag if is passed."""
