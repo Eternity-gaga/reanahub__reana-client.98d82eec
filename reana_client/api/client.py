@@ -780,8 +780,8 @@ def diff_workflows(workflow_id_a, workflow_id_b, brief, access_token, context_li
             )
         )
         raise Exception(e.response.json()["message"])
-    except Exception as e:
-        raise e
+    except Exception:
+        raise
 
 
 def open_interactive_session(
