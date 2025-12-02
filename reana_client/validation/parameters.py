@@ -62,10 +62,10 @@ def _display_workflow_params_warnings(validator) -> None:
     )
 
 
-def _display_operations_warnings(validator) -> None:
+def _display_operations_warnings(validator) ->None:
     """Display dangerous workflow operation warnings."""
     _display_messages_type(
-        info_msg="Verifying dangerous workflow operations... ",
+        info_msg="Verifying workflow operations... ",
         success_msg="Workflow operations appear valid.",
         messages=validator.operations_warnings,
     )
