@@ -269,7 +269,6 @@ def download_files(
                     "File {0} could not be written.".format(file_name),
                     msg_type="error",
                 )
-                download_failed = True
             except Exception as e:
                 logging.debug(traceback.format_exc())
                 logging.debug(str(e))
@@ -277,7 +276,6 @@ def download_files(
                     "File {0} could not be downloaded: {1}".format(file_name, e),
                     msg_type="error",
                 )
-                download_failed = True
         if download_failed:
             sys.exit(1)
 
@@ -469,7 +467,7 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                 response = delete_file(workflow, filename, access_token)
                 freed_space = 0
                 for file_ in response["deleted"]:
-                    freed_space += response["deleted"][file_]["size"]
+                    freed_space = response["deleted"][file_]["size"]
                     display_message(
                         f"File {file_} was successfully deleted.", msg_type="success"
                     )
