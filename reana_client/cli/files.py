@@ -565,8 +565,6 @@ def workflow_disk_usage(
     from reana_client.api.client import get_workflow_disk_usage
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     search_filter = None
     headers = ["size", "name"]
