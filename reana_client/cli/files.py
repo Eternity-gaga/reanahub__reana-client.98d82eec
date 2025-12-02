@@ -553,6 +553,14 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
 def workflow_disk_usage(
     ctx, workflow, access_token, summarize, filters, human_readable_or_raw
 ):  # noqa: D301
+    headers = ["size", "name"]
+    from reana_client.api.client import get_workflow_disk_usage
+
+    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
+    if filters:
+        _, search_filter = parse_filter_parameters(filters, headers)
+    for p in ctx.params:
+        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
     """Get workspace disk usage.
 
     The ``du`` command allows to check the disk usage of given workspace.
@@ -562,16 +570,6 @@ def workflow_disk_usage(
     \t $ reana-client du -w myanalysis.42 -s --human-readable\n
     \t $ reana-client du -w myanalysis.42 --filter name=data/
     """
-    from reana_client.api.client import get_workflow_disk_usage
-
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
-
-    search_filter = None
-    headers = ["size", "name"]
-    if filters:
-        _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
         try:
             parameters = {"summarize": summarize, "search": search_filter}
@@ -597,3 +595,5 @@ def workflow_disk_usage(
                 msg_type="error",
             )
             sys.exit(1)
+
+    search_filter = None
