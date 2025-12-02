@@ -215,7 +215,6 @@ def replace_location_in_cwl_spec(spec):
     workflow.
     """
     if spec.get("$graph"):
-        result = spec.copy()
         result["$graph"] = []
         for tool in spec["$graph"]:
             result["$graph"].append(replace_location_in_cwl_tool(tool))
