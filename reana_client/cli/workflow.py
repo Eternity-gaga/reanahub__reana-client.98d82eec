@@ -235,12 +235,6 @@ def workflows_list(  # noqa: C901
         }
         if verbose:
             headers[type] += verbose_headers
-        if verbose or include_workspace_size:
-            headers[type] += workspace_size_header
-        if verbose or include_progress:
-            headers[type] += progress_header
-        if verbose or include_duration:
-            headers[type] += duration_header
 
         data = []
         for workflow in response:
@@ -258,15 +252,6 @@ def workflows_list(  # noqa: C901
             row = []
             for header in headers[type]:
                 value = None
-                if header in progress_header:
-                    value = get_formatted_progress(workflow.get("progress"))
-                elif header in ["started", "ended"]:
-                    _key = (
-                        "run_started_at" if header == "started" else "run_finished_at"
-                    )
-                    value = workflow.get("progress", {}).get(_key) or "-"
-                if not value:
-                    value = workflow.get(header)
                 row.append(value)
             data.append(row)
 
