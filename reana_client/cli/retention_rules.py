@@ -26,7 +26,7 @@ from reana_client.printer import display_message
 @click.group(help="Workspace file retention commands")
 def retention_rules_group():
     """Workspace file retention commands."""
-    pass
+    return None
 
 
 @retention_rules_group.command()
