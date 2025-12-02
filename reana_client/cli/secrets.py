@@ -54,46 +54,65 @@ def secrets_group(ctx):
 )
 @add_access_token_options
 @check_connection
-def secrets_add(env, file, overwrite, access_token):  # noqa: D301
+def secrets_add(env, file, overwrite, access_token):
     """Add secrets from literal string or from file.
 
-    Examples:\n
-    \t $ reana-client secrets-add --env RUCIO_USERNAME=ruciouser\n
-    \t $ reana-client secrets-add --file userkey.pem\n
-    \t $ reana-client secrets-add --env VOMSPROXY_FILE=x509up_u1000\n
-    \t                            --file /tmp/x509up_u1000
+    Examples:
+
+    	 $ reana-client secrets-add --env RUCIO_USERNAME=ruciouser
+
+    	 $ reana-client secrets-add --file userkey.pem
+
+    	 $ reana-client secrets-add --env VOMSPROXY_FILE=x509up_u1000
+
+    	                            --file /tmp/x509up_u1000
     """
     from reana_client.api.client import add_secrets
+    from reana_client.utils import parse_secret_from_path, parse_secret_from_literal
 
-    secrets_ = {}
-    for literal in env:
-        secret = parse_secret_from_literal(literal)
-        secrets_.update(secret)
-    for path in file:
-        secret = parse_secret_from_path(path)
-        secrets_.update(secret)
+    secrets = {}
     try:
-        add_secrets(secrets_, overwrite, access_token)
+        # Parse secrets from environment variables
+        for env_var in env:
+            secret_name, secret_value = parse_secret_from_literal(env_var)
+            secrets[secret_name] = secret_value
+
+        # Parse secrets from files
+        for file_path in file:
+            secret_name, secret_value = parse_secret_from_path(file_path)
+            secrets[secret_name] = secret_value
+
+        if not secrets:
+            display_message("No secrets were provided", msg_type="error")
+            sys.exit(1)
+
+        added_secrets = add_secrets(secrets, overwrite, access_token)
+        display_message(
+            f"Secrets {', '.join(added_secrets)} were successfully added.",
+            msg_type="success",
+        )
     except REANASecretAlreadyExists as e:
         logging.debug(str(e), exc_info=True)
         display_message(
-            "One of the secrets already exists. No secrets were added. "
-            "If you want to overwrite it use --overwrite option.",
+            f"Secrets {', '.join(e.duplicated_secrets_list)} already exist. "
+            "Use --overwrite to overwrite them.",
+            msg_type="error",
+        )
+        sys.exit(1)
+    except ValueError as e:
+        logging.debug(str(e), exc_info=True)
+        display_message(
+            f"Something went wrong when parsing secrets:\n{e}",
             msg_type="error",
         )
         sys.exit(1)
     except Exception as e:
         logging.debug(str(e), exc_info=True)
         display_message(
-            "Something went wrong while uploading secrets",
+            "Something went wrong while adding secrets",
             msg_type="error",
         )
         sys.exit(1)
-    else:
-        display_message(
-            "Secrets {} were successfully uploaded.".format(", ".join(secrets_.keys())),
-            msg_type="success",
-        )
 
 
 @secrets_group.command()
