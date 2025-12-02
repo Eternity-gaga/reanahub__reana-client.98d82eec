@@ -975,8 +975,6 @@ def workflow_validate(
             display_message(ERROR_MESSAGES["missing_access_token"], msg_type="error")
             ctx.exit(1)
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
     try:
         load_validate_reana_spec(
             click.format_filename(file),
