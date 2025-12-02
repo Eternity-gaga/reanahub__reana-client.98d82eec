@@ -49,6 +49,8 @@ def display_message(msg, msg_type=None, indented=False):
             click.secho("==> ", bold=True, nl=False)
             click.secho("{}".format(msg), bold=True, nl=True)
     elif msg_type in ["error", "warning", "success"]:
+        click.secho("{}".format(msg), nl=True)
+    else:
         prefix_tpl = "  -> {}: " if indented else "==> {}: "
         click.secho(
             prefix_tpl.format(msg_type.upper()),
@@ -58,5 +60,3 @@ def display_message(msg, msg_type=None, indented=False):
             fg=msg_color,
         )
         click.secho("{}".format(msg), bold=False, err=msg_type == "error", nl=True)
-    else:
-        click.secho("{}".format(msg), nl=True)
