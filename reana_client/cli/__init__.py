@@ -35,46 +35,31 @@ class Config(object):
 
 class ReanaCLI(click.Group):
     """REANA command line interface."""
-
-    cmd_groups = [
-        quotas.quota_group,
-        ping.configuration_group,
-        workflow.workflow_management_group,
-        workflow.workflow_execution_group,
-        workflow.interactive_group,
-        files.files_group,
-        retention_rules.retention_rules_group,
-        secrets.secrets_group,
-    ]
+    cmd_groups = [quotas.quota_group, ping.configuration_group, workflow.
+        workflow_management_group, workflow.workflow_execution_group,
+        workflow.interactive_group, files.files_group, retention_rules.
+        retention_rules_group, secrets.secrets_group]
 
     def __init__(self, name=None, commands=None, **attrs):
         """Initialize REANA client commands."""
-        disable_warnings()
-        click.Group.__init__(self, name, **attrs)
-        for group in ReanaCLI.cmd_groups:
-            for cmd in group.commands.items():
-                self.add_command(cmd=cmd[1], name=cmd[0])
+        super(ReanaCLI, self).__init__(name, commands, **attrs)
+        for cmd_group in self.cmd_groups:
+            self.add_command(cmd_group)
 
     def format_commands(self, ctx, formatter):
         """Overides default click cmd display."""
-        if ReanaCLI.cmd_groups:
-            max_cmd_length = len(max([max(name) for name in self.list_commands(ctx)]))
-            limit = formatter.width - 6 - max_cmd_length
-            rows = []
-            for group in ReanaCLI.cmd_groups:
-                item = {"rows": []}
-                item["group_help"] = group.get_short_help_str(limit)
-                for command in sorted(group.commands.items()):
-                    if command[1] is None:
-                        continue
-                    if command[1].hidden:
-                        continue
-                    command_help = command[1].get_short_help_str(limit)
-                    item["rows"].append((command[0], command_help))
-                rows.append(item)
-            for item in rows:
-                with formatter.section(item["group_help"]):
-                    formatter.write_dl(item["rows"])
+        commands = []
+        for subcommand in self.list_commands(ctx):
+            cmd = self.get_command(ctx, subcommand)
+            if cmd.hidden:
+                continue
+            commands.append((subcommand, cmd))
+
+        if commands:
+            with formatter.section('Commands'):
+                formatter.write_dl(
+                    [(name, cmd.get_short_help_str()) for name, cmd in commands]
+                )
 
 
 @click.command(cls=ReanaCLI)
