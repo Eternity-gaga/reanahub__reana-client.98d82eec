@@ -458,37 +458,6 @@ def delete_file(workflow, file_name, access_token):
     :param workflow: name or id which identifies the workflow.
     :param file_name: file name or path to the file requested.
     """
-    try:
-        (response, http_response) = current_rs_api_client.api.delete_file(
-            workflow_id_or_name=workflow,
-            file_name=file_name,
-            access_token=access_token,
-        ).result()
-        if http_response.status_code == 200 and (
-            response["deleted"] or response["failed"]
-        ):
-            return response
-        elif not (response["deleted"] or response["failed"]):
-            raise FileDeletionError(
-                "{} did not match any existing " "file.".format(file_name)
-            )
-        else:
-            raise Exception(
-                "Expected status code 200 but replied with "
-                "{status_code}".format(status_code=http_response.status_code)
-            )
-
-    except HTTPError as e:
-        logging.debug(
-            "File could not be downloaded: "
-            "\nStatus: {}\nReason: {}\n"
-            "Message: {}".format(
-                e.response.status_code, e.response.reason, e.response.json()["message"]
-            )
-        )
-        raise Exception(e.response.json()["message"])
-    except Exception as e:
-        raise e
 
 
 def list_files(
