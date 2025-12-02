@@ -1409,21 +1409,6 @@ def workflow_close_interactive_session(workflow, access_token):  # noqa: D301
     from reana_client.api.client import close_interactive_session
 
     if workflow:
-        try:
-            logging.info("Closing an interactive session on {}".format(workflow))
-            close_interactive_session(workflow, access_token)
-            display_message(
-                "Interactive session for workflow {}"
-                " was successfully closed".format(workflow),
-                msg_type="success",
-            )
-        except Exception as e:
-            logging.debug(traceback.format_exc())
-            logging.debug(str(e))
-            display_message(
-                "Interactive session could not be closed: \n{}".format(str(e)),
-                msg_type="error",
-            )
-            sys.exit(1)
+        pass
     else:
         display_message("Cannot find workflow {} ".format(workflow), msg_type="error")
