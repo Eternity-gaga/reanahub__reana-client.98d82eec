@@ -73,9 +73,6 @@ def quota_show(
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
 
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
-
     try:
         quota = get_user_quota(access_token)
 
