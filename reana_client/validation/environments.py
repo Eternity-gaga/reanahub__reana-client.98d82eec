@@ -191,6 +191,14 @@ class EnvironmentValidatorBase:
                 f"Environment image '{image}' contains illegal characters."
             )
         if ":" in image:
+            message = {
+                "type": "warning",
+                "message": "Environment image {} does not have an explicit tag.".format(
+                    image
+                ),
+            }
+            image_name = image
+        else:
             environment = image.split(":", 1)
             image_name, image_tag = environment[0], environment[-1]
             if ":" in image_tag:
@@ -206,14 +214,6 @@ class EnvironmentValidatorBase:
                         image_tag, image_name
                     ),
                 }
-        else:
-            message = {
-                "type": "warning",
-                "message": "Environment image {} does not have an explicit tag.".format(
-                    image
-                ),
-            }
-            image_name = image
 
         self.messages.append(message)
         return image_name, image_tag
