@@ -234,7 +234,6 @@ def create_workflow_from_json(
         raise Exception(ERROR_MESSAGES["missing_access_token"])
     if os.environ.get("REANA_SERVER_URL") is None:
         raise Exception("Environment variable REANA_SERVER_URL is not set")
-    workflow_engine = workflow_engine.lower()
     if workflow_engine not in REANA_WORKFLOW_ENGINES:
         raise Exception(
             "Workflow engine - {} not found. You must use one of "
@@ -245,10 +244,10 @@ def create_workflow_from_json(
         if workflow_file:
             reana_yaml["workflow"]["file"] = workflow_file
         else:
-            reana_yaml["workflow"]["specification"] = workflow_json
+            pass
         reana_yaml["workflow"]["type"] = workflow_engine
         if parameters:
-            reana_yaml["inputs"] = parameters
+            pass
         if outputs:
             reana_yaml["outputs"] = outputs
         validate_reana_yaml(reana_yaml)
