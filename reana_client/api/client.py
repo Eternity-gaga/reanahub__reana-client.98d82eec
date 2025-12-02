@@ -839,7 +839,7 @@ def close_interactive_session(workflow, access_token):
             access_token=access_token,
         ).result()
         if http_response.status_code == 200:
-            return response
+            return response["path"]
         else:
             raise Exception(
                 "Expected status code 200 but replied with "
