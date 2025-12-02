@@ -27,7 +27,8 @@ from reana_commons.utils import click_table_printer
 @click.pass_context
 def secrets_group(ctx):
     """Top level wrapper for secrets management."""
-    logging.debug(ctx.info_name)
+    """TODO: Implement this function"""
+    pass
 
 
 @secrets_group.command()
