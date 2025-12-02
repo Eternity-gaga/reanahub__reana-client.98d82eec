@@ -736,7 +736,7 @@ def stop_workflow(workflow, force_stop, access_token):
         )
         raise Exception(e.response.json()["message"])
     except Exception as e:
-        raise e
+        raise
 
 
 def diff_workflows(workflow_id_a, workflow_id_b, brief, access_token, context_lines):
