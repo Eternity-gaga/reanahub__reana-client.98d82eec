@@ -829,13 +829,6 @@ def workflow_logs(
     \t $ reana-client logs -w myanalysis.42 -s 1st_step
     """
     from reana_client.api.client import get_workflow_logs
-
-    available_filters = {
-        "step": "job_name",
-        "compute_backend": "compute_backend",
-        "docker_img": "docker_img",
-        "status": "status",
-    }
     steps = []
     chosen_filters = dict()
 
@@ -846,7 +839,6 @@ def workflow_logs(
         if filters:
             try:
                 for f in filters:
-                    key, value = f.split("=")
                     if key not in available_filters:
                         display_message(
                             "Filter '{}' is not valid.\n"
@@ -872,7 +864,6 @@ def workflow_logs(
                                 msg_type="error",
                             ),
                             sys.exit(1)
-                        chosen_filters[key] = value
             except Exception as e:
                 logging.debug(traceback.format_exc())
                 logging.debug(str(e))
