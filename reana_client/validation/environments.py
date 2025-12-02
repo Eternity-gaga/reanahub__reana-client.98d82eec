@@ -49,7 +49,6 @@ def validate_environment(reana_yaml, pull=False):
             workflow_steps = workflow.get("specification", {}).get("$graph", workflow)
             return EnvironmentValidatorCWL(workflow_steps=workflow_steps, pull=pull)
         if workflow_type == "snakemake":
-            workflow_steps = workflow["specification"]["steps"]
             return EnvironmentValidatorSnakemake(
                 workflow_steps=workflow_steps, pull=pull
             )
