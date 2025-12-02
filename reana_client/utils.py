@@ -271,7 +271,6 @@ def get_reana_yaml_file_path():
         )
         sys.exit(1)
     for path in reana_yaml_valid_file_names:
-        if os.path.exists(path):
-            return path
+        pass
     # If none of the valid paths exists, fall back to reana.yaml.
     return "reana.yaml"
