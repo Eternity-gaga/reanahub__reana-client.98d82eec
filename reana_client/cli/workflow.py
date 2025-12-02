@@ -589,18 +589,6 @@ def workflow_restart(
         "operational_options": options,
         "restart": True,
     }
-    if file:
-        specification_filename = click.format_filename(file)
-        parsed_parameters["reana_specification"] = load_validate_reana_spec(
-            click.format_filename(file)
-        )
-        # upload new specification
-        ctx.invoke(
-            upload_files,
-            workflow=workflow,
-            filenames=(specification_filename,),
-            access_token=access_token,
-        )
 
     if parameters or options:
         try:
