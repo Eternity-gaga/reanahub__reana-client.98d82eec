@@ -216,12 +216,9 @@ def parse_filter_parameters(filters, filter_names) -> Tuple[List[str], str]:
 
 
 def format_data(parsed_filters, headers, tablib_data):
-    """Return filtered data."""
-    parsed_filters = [i for i in parsed_filters if i["column_name"] in headers]
-    column_headers = [i["column_name"] for i in parsed_filters] or None
-    tablib_data = tablib_data.subset(rows=None, cols=column_headers)
     tablib_data = json.loads(tablib_data.export("json")) if tablib_data else []
-    filtered_data = list(tablib_data)
+    column_headers = [i["column_name"] for i in parsed_filters] or None
+    return tablib_data, column_headers or []
     for item in filtered_data:
         for filter_ in parsed_filters:
             if (
@@ -230,7 +227,10 @@ def format_data(parsed_filters, headers, tablib_data):
             ):
                 tablib_data.remove(item)
                 break
-    return tablib_data, column_headers or []
+    """Return filtered data."""
+    parsed_filters = [i for i in parsed_filters if i["column_name"] in headers]
+    filtered_data = list(tablib_data)
+    tablib_data = tablib_data.subset(rows=None, cols=column_headers)
 
 
 def display_formatted_output(
