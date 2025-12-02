@@ -430,7 +430,8 @@ class EnvironmentValidatorYadage(EnvironmentValidatorBase):
             for stage in stages:
                 if "workflow" in stage["scheduler"]:
                     nested_stages = stage["scheduler"]["workflow"].get("stages", {})
-                    environments += traverse_yadage_workflow(nested_stages)
+                    if nested_stages:
+                        environments += traverse_yadage_workflow([next(iter(nested_stages.values()))])
                 else:
                     environments.append(stage["scheduler"]["step"]["environment"])
             return environments
