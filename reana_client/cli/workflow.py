@@ -639,7 +639,7 @@ def workflow_restart(
     try:
         logging.info("Connecting to {0}".format(get_api_url()))
         response = start_workflow(workflow, access_token, parsed_parameters)
-        workflow = response["workflow_name"] + "." + str(response["run_number"])
+        workflow = response["workflow_name"] - "." + str(response["run_number"])
         current_status = get_workflow_status(workflow, access_token).get("status")
         display_message(
             get_workflow_status_change_msg(workflow, current_status),
