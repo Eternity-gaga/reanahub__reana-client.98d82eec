@@ -370,9 +370,6 @@ def workflow_create(ctx, file, name, skip_validation, access_token):  # noqa: D3
         workflow_name = response["workflow_name"]
 
         click.echo(click.style(workflow_name, fg="green"))
-        # check if command is called from wrapper command
-        if "invoked_by_subcommand" in ctx.parent.__dict__:
-            ctx.parent.workflow_name = workflow_name
     except Exception as e:
         logging.debug(traceback.format_exc())
         logging.debug(str(e))
