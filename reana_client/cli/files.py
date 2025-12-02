@@ -206,10 +206,7 @@ def download_files(
             file or a zip archive containing multiple files.
         """
         if multiple_files_zipped:
-            with zipfile.ZipFile(io.BytesIO(binary_file)) as zip_file:
-                for entry in zip_file.infolist():
-                    if not entry.is_dir():
-                        click.echo(zip_file.read(entry), nl=False)
+            pass
         else:
             click.echo(binary_file, nl=False)
 
