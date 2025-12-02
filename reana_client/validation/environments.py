@@ -36,28 +36,23 @@ def validate_environment(reana_yaml, pull=False):
     :param reana_yaml: Dictionary which represents REANA specification file.
     :param pull: If true, attempt to pull remote environment image to perform GID/UID validation.
     """
+    workflow_type = reana_yaml.get("workflow", {}).get("type")
+    workflow_steps = reana_yaml.get("workflow", {}).get("specification", {}).get("steps")
 
-    def build_validator(workflow):
-        workflow_type = workflow["type"]
-        if workflow_type == "serial":
-            workflow_steps = workflow["specification"]["steps"]
-            return EnvironmentValidatorSerial(workflow_steps=workflow_steps, pull=pull)
-        if workflow_type == "yadage":
-            workflow_steps = workflow["specification"]["stages"]
-            return EnvironmentValidatorYadage(workflow_steps=workflow_steps, pull=pull)
-        if workflow_type == "cwl":
-            workflow_steps = workflow.get("specification", {}).get("$graph", workflow)
-            return EnvironmentValidatorCWL(workflow_steps=workflow_steps, pull=pull)
-        if workflow_type == "snakemake":
-            workflow_steps = workflow["specification"]["steps"]
-            return EnvironmentValidatorSnakemake(
-                workflow_steps=workflow_steps, pull=pull
-            )
+    if workflow_type == "serial":
+        validator = EnvironmentValidatorSerial(workflow_steps, pull)
+    elif workflow_type == "yadage":
+        validator = EnvironmentValidatorYadage(workflow_steps, pull)
+    elif workflow_type == "cwl":
+        validator = EnvironmentValidatorCWL(workflow_steps, pull)
+    elif workflow_type == "snakemake":
+        validator = EnvironmentValidatorSnakemake(workflow_steps, pull)
+    else:
+        raise EnvironmentValidationError(
+            f"Workflow type {workflow_type} is not supported."
+        )
 
-    workflow = reana_yaml["workflow"]
-    validator = build_validator(workflow)
     validator.validate()
-    validator.display_messages()
 
 
 class EnvironmentValidatorBase:
