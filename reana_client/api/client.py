@@ -868,12 +868,11 @@ def mv_files(source, target, workflow, access_token):
     """
     try:
         (response, http_response) = current_rs_api_client.api.move_files(
+            workflow_id_or_name=workflow,
             source=source,
             target=target,
-            workflow_id_or_name=workflow,
             access_token=access_token,
         ).result()
-
         if http_response.status_code == 200:
             return response
         else:
@@ -884,7 +883,7 @@ def mv_files(source, target, workflow, access_token):
 
     except HTTPError as e:
         logging.debug(
-            "Files move command failed: "
+            "Files could not be moved: "
             "\nStatus: {}\nReason: {}\n"
             "Message: {}".format(
                 e.response.status_code, e.response.reason, e.response.json()["message"]
