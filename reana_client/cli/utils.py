@@ -85,6 +85,8 @@ def access_token_check(
     if not access_token and required:
         display_message(ERROR_MESSAGES["missing_access_token"], msg_type="error")
         ctx.exit(1)
+    elif not required:
+        return None
     else:
         return access_token
 
