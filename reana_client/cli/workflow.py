@@ -699,10 +699,7 @@ def workflow_status(  # noqa: C901
     from reana_client.api.client import get_workflow_status
 
     def render_progress(finished_jobs, total_jobs):
-        if total_jobs:
-            return "{0}/{1}".format(finished_jobs, total_jobs)
-        else:
-            return "-/-"
+        return "{0}/{1}".format(finished_jobs, total_jobs)
 
     def add_data_from_response(row, data, headers):
         name, run_number = get_workflow_name_and_run_number(row["name"])
