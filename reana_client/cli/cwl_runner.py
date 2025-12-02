@@ -78,25 +78,22 @@ def get_file_dependencies_obj(cwl_obj, basedir):
 def upload_files(files, basedir, workflow_id, access_token):
     """Upload file or directory to REANA server."""
     from reana_client.api.client import upload_file
+    import os
 
-    for cwl_file_object in files:
-        file_path = cwl_file_object.get("location")
-        abs_file_path = os.path.join(basedir, file_path)
-
-        if os.path.isdir(abs_file_path):
-            for root, dirs, files in os.walk(abs_file_path, topdown=False):
-                for next_path in files + dirs:
-                    location = os.path.join(root, next_path).replace(basedir + "/", "")
-                    upload_files(
-                        [{"location": location}],
-                        basedir,
-                        workflow_id,
-                        access_token,
-                    )
-        else:
-            with open(abs_file_path, "r") as f:
-                upload_file(workflow_id, f, file_path, access_token)
-                logging.error("File {} uploaded.".format(file_path))
+    for file_obj in files:
+        if file_obj.get("class") == "File":
+            file_path = file_obj.get("location") or file_obj.get("path")
+            if not os.path.isabs(file_path):
+                file_path = os.path.join(basedir, file_path)
+            upload_file(workflow_id, file_path, access_token)
+        elif file_obj.get("class") == "Directory":
+            dir_path = file_obj.get("location") or file_obj.get("path")
+            if not os.path.isabs(dir_path):
+                dir_path = os.path.join(basedir, dir_path)
+            for root, _, dir_files in os.walk(dir_path):
+                for file_name in dir_files:
+                    file_path = os.path.join(root, file_name)
+                    upload_file(workflow_id, file_path, access_token)
 
 
 @click.command()
