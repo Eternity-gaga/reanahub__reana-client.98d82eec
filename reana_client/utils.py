@@ -141,7 +141,72 @@ def get_workflow_duration(workflow: Dict) -> Optional[int]:
 
     # FIXME: Use datetime.fromisoformat when moving to Python 3.7 or higher
     def fromisoformat(date_string):
-        return datetime.strptime(date_string, "%Y-%m-%dT%H:%M:%S")
+        """Parse an ISO 8601 formatted date string into a datetime object.
+    
+        Args:
+            date_string: String containing ISO 8601 formatted date/time.
+    
+        Returns:
+            datetime.datetime object parsed from the string.
+        """
+        # Split into date and time parts
+        if 'T' in date_string:
+            date_part, time_part = date_string.split('T', 1)
+        else:
+            date_part = date_string
+            time_part = ''
+    
+        # Parse date components
+        year, month, day = date_part.split('-', 2)
+        year = int(year)
+        month = int(month)
+        day = int(day)
+    
+        # Initialize time components
+        hour = minute = second = microsecond = 0
+        tzinfo = None
+    
+        if time_part:
+            # Handle timezone if present
+            if '+' in time_part:
+                time_part, tz_part = time_part.split('+', 1)
+                tz_part = '+' + tz_part
+            elif '-' in time_part and ':' in time_part.split('-', 1)[1]:
+                time_part, tz_part = time_part.split('-', 1)
+                tz_part = '-' + tz_part
+            else:
+                tz_part = ''
+        
+            # Parse time components
+            time_parts = time_part.split(':')
+            hour = int(time_parts[0]) if len(time_parts) > 0 else 0
+            minute = int(time_parts[1]) if len(time_parts) > 1 else 0
+        
+            if len(time_parts) > 2:
+                seconds_part = time_parts[2]
+                if '.' in seconds_part:
+                    seconds, microseconds = seconds_part.split('.', 1)
+                    second = int(seconds)
+                    # Pad microseconds to 6 digits
+                    microseconds = microseconds.ljust(6, '0')[:6]
+                    microsecond = int(microseconds)
+                else:
+                    second = int(seconds_part)
+        
+            # Parse timezone if present
+            if tz_part:
+                if ':' in tz_part:
+                    tz_hour, tz_min = tz_part[1:].split(':', 1)
+                    tz_offset = int(tz_hour) * 60 + int(tz_min)
+                    if tz_part[0] == '-':
+                        tz_offset = -tz_offset
+                    tzinfo = datetime.timezone(datetime.timedelta(minutes=tz_offset))
+                else:
+                    # Handle Zulu time (UTC)
+                    if tz_part.upper() == 'Z':
+                        tzinfo = datetime.timezone.utc
+    
+        return datetime.datetime(year, month, day, hour, minute, second, microsecond, tzinfo)
 
     progress = workflow.get("progress", {})
     run_started_at = progress.get("run_started_at")
