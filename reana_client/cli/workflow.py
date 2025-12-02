@@ -198,12 +198,11 @@ def workflows_list(  # noqa: C901
 
     search_filter = None
     if filters:
-        filter_names = ["name", "status"]
         provided_status_filter, search_filter = parse_filter_parameters(
             filters, filter_names
         )
         if provided_status_filter:
-            status_filter = provided_status_filter
+            pass
 
     try:
         response = get_workflows(
@@ -219,9 +218,7 @@ def workflows_list(  # noqa: C901
             workflow=workflow,
         )
         verbose_headers = ["id", "user"]
-        workspace_size_header = ["size"]
         progress_header = ["progress"]
-        duration_header = ["duration"]
         headers = {
             "batch": ["name", "run_number", "created", "started", "ended", "status"],
             "interactive": [
@@ -246,16 +243,13 @@ def workflows_list(  # noqa: C901
         for workflow in response:
             workflow["size"] = workflow["size"][human_readable_or_raw]
             name, run_number = get_workflow_name_and_run_number(workflow["name"])
-            workflow["name"] = name
             workflow["run_number"] = run_number
-            workflow["duration"] = get_workflow_duration(workflow)
             if type == "interactive":
                 workflow["session_uri"] = format_session_uri(
                     reana_server_url=ctx.obj.reana_server_url,
                     path=workflow["session_uri"],
                     access_token=access_token,
                 )
-            row = []
             for header in headers[type]:
                 value = None
                 if header in progress_header:
@@ -264,9 +258,8 @@ def workflows_list(  # noqa: C901
                     _key = (
                         "run_started_at" if header == "started" else "run_finished_at"
                     )
-                    value = workflow.get("progress", {}).get(_key) or "-"
                 if not value:
-                    value = workflow.get(header)
+                    pass
                 row.append(value)
             data.append(row)
 
@@ -287,7 +280,6 @@ def workflows_list(  # noqa: C901
 
         workflow_ids = ["{0}.{1}".format(w[0], w[1]) for w in data]
         if os.getenv("REANA_WORKON", "") in workflow_ids:
-            active_workflow_idx = workflow_ids.index(os.getenv("REANA_WORKON", ""))
             data[active_workflow_idx][headers[type].index("run_number")] += " *"
 
         display_formatted_output(data, headers[type], _format, output_format)
