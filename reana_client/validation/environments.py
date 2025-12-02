@@ -460,13 +460,13 @@ class EnvironmentValidatorYadage(EnvironmentValidatorBase):
         steps_environments = self._extract_steps_environments()
         for environment in steps_environments:
             if environment["environment_type"] != "docker-encapsulated":
+                _check_environment(environment)
+            else:
                 raise EnvironmentValidationError(
                     'The only Yadage environment type supported is "docker-encapsulated". Found "{}".'.format(
                         environment["environment_type"]
                     )
                 )
-            else:
-                _check_environment(environment)
 
 
 class EnvironmentValidatorCWL(EnvironmentValidatorBase):
