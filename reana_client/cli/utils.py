@@ -29,22 +29,18 @@ from reana_client.printer import display_message
 from reana_client.utils import workflow_uuid_or_name
 
 
-def _access_token_option_decorator(func: Callable, required: bool) -> Callable:
+def _access_token_option_decorator(func: Callable, required: bool) ->Callable:
     """Add access token related options to click commands."""
-
     @click.option(
         "-t",
         "--access-token",
-        default=os.getenv("REANA_ACCESS_TOKEN"),
-        callback=lambda ctx, _, access_token: access_token_check(
-            ctx, _, access_token, required
-        ),
+        callback=lambda ctx, param, value: access_token_check(ctx, param, value, required),
+        envvar="REANA_ACCESS_TOKEN",
         help="Access token of the current user.",
     )
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
         return func(*args, **kwargs)
-
     return wrapper
 
 
