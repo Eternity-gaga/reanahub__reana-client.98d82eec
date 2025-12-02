@@ -514,9 +514,6 @@ def list_files(
             size=size,
             search=search,
         ).result()
-
-        if http_response.status_code == 200:
-            return response.get("items")
         raise Exception(
             "Expected status code 200 but replied with "
             "{status_code}".format(status_code=http_response.status_code)
