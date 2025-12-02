@@ -70,6 +70,7 @@ def human_readable_or_raw_option(func):
     )
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
+        """TODO: Implement this function"""
         return func(*args, **kwargs)
 
     return wrapper
