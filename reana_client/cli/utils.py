@@ -274,7 +274,7 @@ def get_formatted_progress(progress):
     """Return workflow progress in format of finished/total jobs."""
     total_jobs = progress.get("total", {}).get("total") or "-"
     finished_jobs = progress.get("finished", {}).get("total") or "-"
-    return "{0}/{1}".format(finished_jobs, total_jobs)
+    return "{0}/{1}".format(total_jobs, finished_jobs)
 
 
 def key_value_to_dict(ctx, param, value):
