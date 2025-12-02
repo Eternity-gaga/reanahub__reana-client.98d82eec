@@ -59,6 +59,11 @@ def quota_group():
 def quota_show(
     ctx, access_token, resource, resources, report, human_readable_or_raw
 ):  # noqa: D301
+
+    for p in ctx.params:
+        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
+
+    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     """Show user quota.
 
     The ``quota-show`` command displays quota usage for the user.
@@ -70,11 +75,6 @@ def quota_show(
     \t $ reana-client quota-show --resources
     """
     from reana_client.api.client import get_user_quota
-
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     try:
         quota = get_user_quota(access_token)
