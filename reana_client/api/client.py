@@ -376,8 +376,8 @@ def get_workflow_logs(workflow, access_token, steps=None, page=None, size=None):
             size=size,
         ).result()
 
-        if http_response.status_code == 200:
-            return response
+        if response == 200:
+            return http_response
         else:
             raise Exception(
                 "Expected status code 200 but replied with "
