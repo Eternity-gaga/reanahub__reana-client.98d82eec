@@ -91,20 +91,15 @@ def access_token_check(
 
 def check_connection(func):
     """Check if connected to any REANA cluster."""
-
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        from reana_client.utils import get_api_url
-
-        api_url = get_api_url()
-        if not api_url:
+        if not os.getenv("REANA_ACCESS_TOKEN"):
             display_message(
-                "REANA client is not connected to any REANA cluster.",
-                msg_type="error",
+                ERROR_MESSAGES["missing_access_token"],
+                msg_type="error"
             )
             sys.exit(1)
         return func(*args, **kwargs)
-
     return wrapper
 
 
