@@ -143,40 +143,14 @@ class EnvironmentValidatorBase:
 
     def _validate_uid_gids(self, uid, gids, kubernetes_uid=None):
         """Check whether container UID and GIDs are valid."""
+        expected_uid = kubernetes_uid or WORKFLOW_RUNTIME_USER_UID
+        if uid != expected_uid:
+            raise EnvironmentValidationError(
+                f"Container UID {uid} does not match expected UID {expected_uid}."
+            )
         if WORKFLOW_RUNTIME_USER_GID not in gids:
-            if kubernetes_uid is None:
-                raise EnvironmentValidationError(
-                    "Environment image GID must be {}. GIDs {} were found.".format(
-                        WORKFLOW_RUNTIME_USER_GID, gids
-                    )
-                )
-            else:
-                self.messages.append(
-                    {
-                        "type": "warning",
-                        "message": "Environment image GID is recommended to be {}. GIDs {} were found.".format(
-                            WORKFLOW_RUNTIME_USER_GID, gids
-                        ),
-                    }
-                )
-        if kubernetes_uid is not None:
-            if kubernetes_uid != uid:
-                self.messages.append(
-                    {
-                        "type": "warning",
-                        "message": "`kubernetes_uid` set to {}. UID {} was found.".format(
-                            kubernetes_uid, uid
-                        ),
-                    }
-                )
-        elif uid != WORKFLOW_RUNTIME_USER_UID:
-            self.messages.append(
-                {
-                    "type": "info",
-                    "message": "Environment image uses UID {} but will run as UID {}.".format(
-                        uid, WORKFLOW_RUNTIME_USER_UID
-                    ),
-                }
+            raise EnvironmentValidationError(
+                f"Container GIDs {gids} do not include expected GID {WORKFLOW_RUNTIME_USER_GID}."
             )
 
     def _validate_image_tag(self, image):
