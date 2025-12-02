@@ -627,13 +627,6 @@ def get_workflow_parameters(workflow, access_token):
             )
 
     except HTTPError as e:
-        logging.debug(
-            "Workflow parameters could not be retrieved: "
-            "\nStatus: {}\nReason: {}\n"
-            "Message: {}".format(
-                e.response.status_code, e.response.reason, e.response.json()["message"]
-            )
-        )
         raise Exception(e.response.json()["message"])
     except Exception as e:
         raise e
