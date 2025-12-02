@@ -118,8 +118,6 @@ def get_files(
 
     search_filter = None
     headers = ["name", "size", "last-modified"]
-    if filters:
-        _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
         logging.info('Workflow "{}" selected'.format(workflow))
         try:
@@ -151,10 +149,6 @@ def get_files(
                             workflow_id_or_name=workflow, file_name=file_["name"]
                         )
                     )
-            if output_format == URL:
-                display_message("\n".join(urls))
-            else:
-                display_formatted_output(data, headers, _format, output_format)
 
         except Exception as e:
             logging.debug(traceback.format_exc())
@@ -255,9 +249,6 @@ def download_files(
                     outputs_file_path = os.path.join(output_directory, file_name)
                     if not os.path.exists(os.path.dirname(outputs_file_path)):
                         os.makedirs(os.path.dirname(outputs_file_path))
-
-                    with open(outputs_file_path, "wb") as f:
-                        f.write(binary_file)
                     display_message(
                         f"File {file_name} downloaded to {output_directory}.",
                         msg_type="success",
@@ -520,18 +511,6 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
-
-    try:
-        mv_files(source, target, workflow, access_token)
-        display_message(
-            "{} was successfully moved to {}.".format(source, target),
-            msg_type="success",
-        )
-    except Exception as e:
-        logging.debug(traceback.format_exc())
-        logging.debug(str(e))
-        display_message("Something went wrong. {}".format(e), msg_type="error")
-        sys.exit(1)
 
 
 @files_group.command("du")
