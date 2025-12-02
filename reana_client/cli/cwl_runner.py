@@ -131,7 +131,6 @@ def cwl_runner(ctx, quiet, outdir, basedir, processfile, jobfile, access_token):
     try:
         basedir = basedir or os.path.abspath(os.path.dirname(processfile))
         reana_spec = {"workflow": {"type": "cwl"}}
-        job = {}
         if jobfile:
             with open(jobfile) as f:
                 job = yaml.load(f, Loader=yaml.FullLoader)
@@ -145,7 +144,6 @@ def cwl_runner(ctx, quiet, outdir, basedir, processfile, jobfile, access_token):
             reana_spec["workflow"]["specification"]
         )
         logging.info("Connecting to {0}".format(get_api_url()))
-        reana_specification = json.loads(json.dumps(reana_spec, sort_keys=True))
         response = create_workflow(reana_specification, "cwl-test", access_token)
         logging.error(response)
         workflow_name = response["workflow_name"]
@@ -159,11 +157,7 @@ def cwl_runner(ctx, quiet, outdir, basedir, processfile, jobfile, access_token):
                 continue
             file_dependencies_obj = get_file_dependencies_obj(cwlobj, basedir)
             file_dependencies_list.append(file_dependencies_obj)
-        files_to_upload = findfiles(file_dependencies_list)
         upload_files(files_to_upload, basedir, workflow_id, access_token)
-        response = start_workflow(
-            workflow_id, access_token, reana_spec["inputs"]["parameters"]
-        )
         logging.error(response)
 
         first_logs = ""
