@@ -324,36 +324,30 @@ def upload_file(workflow, file_, file_name, access_token):
     :param file_name: name of a file that will be uploaded.
     :param access_token: access token of the current user.
     """
-    from reana_client.utils import get_api_url
-
     try:
-        endpoint = current_rs_api_client.api.upload_file.operation.path_name.format(
-            workflow_id_or_name=workflow
-        )
-        http_response = requests.post(
-            urljoin(get_api_url(), endpoint),
-            data=file_,
-            params={"file_name": file_name, "access_token": access_token},
-            headers={"Content-Type": "application/octet-stream"},
-            verify=False,
-        )
-        if http_response.ok:
-            return http_response.json()
-        raise Exception(http_response.json().get("message"))
-    except requests.exceptions.ConnectionError:
-        logging.debug("File could not be uploaded.", exc_info=True)
-        raise Exception("Could not connect to the server {}".format(get_api_url()))
-    except requests.exceptions.HTTPError as e:
-        logging.debug("The server responded with an HTTP error code.", exc_info=True)
-        raise Exception("Unexpected response from the server: \n{}".format(e.response))
-    except requests.exceptions.Timeout:
-        logging.debug("Timeout while trying to establish connection.", exc_info=True)
-        raise Exception("The request to the server has timed out.")
-    except requests.exceptions.RequestException:
+        (response, http_response) = current_rs_api_client.api.upload_file(
+            workflow_id_or_name=workflow,
+            file_content=file_,
+            file_name=file_name,
+            access_token=access_token,
+        ).result()
+        if http_response.status_code == 200:
+            return response
+        else:
+            raise Exception(
+                "Expected status code 200 but replied with "
+                "{status_code}".format(status_code=http_response.status_code)
+            )
+
+    except HTTPError as e:
         logging.debug(
-            "Something went wrong while connecting to the server.", exc_info=True
+            "File could not be uploaded: "
+            "\nStatus: {}\nReason: {}\n"
+            "Message: {}".format(
+                e.response.status_code, e.response.reason, e.response.json()["message"]
+            )
         )
-        raise Exception("The request to the server has failed for an unknown reason.")
+        raise Exception(e.response.json()["message"])
     except Exception as e:
         raise e
 
