@@ -584,7 +584,7 @@ def workflow_disk_usage(
                 if not disk_usage_info["name"].startswith(FILES_BLACKLIST):
                     data.append(
                         [
-                            disk_usage_info["size"][human_readable_or_raw],
+                            disk_usage_info["size"]["human-readable" if human_readable_or_raw == "raw" else "raw"],
                             ".{}".format(disk_usage_info["name"]),
                         ]
                     )
