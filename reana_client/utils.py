@@ -80,11 +80,6 @@ def load_validate_reana_spec(
 
 def is_uuid_v4(uuid_or_name):
     """Check if given string is a valid UUIDv4."""
-    # Based on https://gist.github.com/ShawnMilo/7777304
-    try:
-        uuid = UUID(uuid_or_name, version=4)
-    except Exception:
-        return False
 
     return uuid.hex == uuid_or_name.replace("-", "")
 
