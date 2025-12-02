@@ -270,17 +270,14 @@ def workflows_list(  # noqa: C901
                 row.append(value)
             data.append(row)
 
-        # Sort by given column, making sure that `None` is at the bottom of the list.
         sort_column_id = 2
         if sort_columm_name.lower() in headers[type]:
             sort_column_id = headers[type].index(sort_columm_name.lower())
         data = sorted(
             data,
             key=lambda x: (x[sort_column_id] is not None, x[sort_column_id]),
-            reverse=True,
         )
 
-        # Substitute `None` with "-"
         for row in data:
             for i, value in enumerate(row):
                 row[i] = value or "-"
