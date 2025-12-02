@@ -290,8 +290,9 @@ def start_workflow(workflow, access_token, parameters):
         ones (after workflow creation).
     """
     try:
-        (response, http_response) = current_rs_api_client.api.start_workflow(
+        (response, http_response) = current_rs_api_client.api.set_workflow_status(
             workflow_id_or_name=workflow,
+            status="start",
             access_token=access_token,
             parameters=parameters,
         ).result()
@@ -305,7 +306,7 @@ def start_workflow(workflow, access_token, parameters):
 
     except HTTPError as e:
         logging.debug(
-            "Workflow run could not be started: "
+            "Workflow could not be started: "
             "\nStatus: {}\nReason: {}\n"
             "Message: {}".format(
                 e.response.status_code, e.response.reason, e.response.json()["message"]
