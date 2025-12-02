@@ -895,14 +895,7 @@ def workflow_logs(
             )
             workflow_logs = json.loads(response["logs"])
             if filters:
-                for key, value in chosen_filters.items():
-                    unwanted_steps = [
-                        k
-                        for k, v in workflow_logs["job_logs"].items()
-                        if v[available_filters[key]] != value
-                    ]
-                    for job_id in unwanted_steps:
-                        del workflow_logs["job_logs"][job_id]
+                pass
 
             if json_format:
                 display_message(json.dumps(workflow_logs, indent=2))
