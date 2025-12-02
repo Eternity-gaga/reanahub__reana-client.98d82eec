@@ -1111,45 +1111,96 @@ def workflow_stop(ctx, workflow, force_stop, access_token):  # noqa: D301
 @add_access_token_options
 @check_connection
 @click.pass_context
-def workflow_run(
-    ctx, file, name, skip_validation, access_token, parameters, options, follow
-):  # noqa: D301
+def workflow_run(ctx, file, name, skip_validation, access_token, parameters,
+    options, follow):
     """Shortcut to create, upload, start a new workflow.
 
     The ``run`` command allows to create a new workflow, upload its input files
     and start it in one command.
 
-    Examples:\n
-    \t $ reana-client run -w myanalysis-test-small -p myparam=mysmallvalue\n
-    \t $ reana-client run -w myanalysis-test-big -p myparam=mybigvalue
+    Examples:
+
+    	 $ reana-client run -w myanalysis-test-small -p myparam=mysmallvalue
+
+    	 $ reana-client run -w myanalysis-test-big -p myparam=mybigvalue
     """
-    # set context parameters for subcommand
-    ctx.invoked_by_subcommand = True
-    ctx.workflow_name = ""
-    display_message("Creating a workflow...", msg_type="info")
-    ctx.invoke(
-        workflow_create,
-        file=file,
-        name=name,
-        skip_validation=skip_validation,
-        access_token=access_token,
-    )
-    display_message("Uploading files...", msg_type="info")
-    ctx.invoke(
-        upload_files,
-        workflow=ctx.workflow_name,
-        filenames=None,
-        access_token=access_token,
-    )
-    display_message("Starting workflow...", msg_type="info")
-    ctx.invoke(
-        workflow_start,
-        workflow=ctx.workflow_name,
-        access_token=access_token,
-        parameters=parameters,
-        options=options,
-        follow=follow,
-    )
+    from reana_client.api.client import get_workflow_status
+    from reana_client.utils import get_api_url
+
+    def display_status(workflow: str, current_status: str):
+        """Display the current status of the workflow."""
+        status_msg = get_workflow_status_change_msg(workflow, current_status)
+        if current_status in ["deleted", "failed", "stopped"]:
+            display_message(status_msg, msg_type="error")
+            sys.exit(1)
+        else:
+            display_message(status_msg, msg_type="success")
+
+    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
+    for p in ctx.params:
+        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
+
+    try:
+        # Step 1: Create workflow
+        ctx.invoke(
+            workflow_create,
+            file=file,
+            name=name,
+            skip_validation=skip_validation,
+            access_token=access_token,
+        )
+        workflow_name = ctx.parent.workflow_name
+
+        # Step 2: Upload files
+        specification_filename = click.format_filename(file)
+        ctx.invoke(
+            upload_files,
+            workflow=workflow_name,
+            filenames=(specification_filename,),
+            access_token=access_token,
+        )
+
+        # Step 3: Start workflow
+        parsed_parameters = {"input_parameters": parameters, "operational_options": options}
+        ctx.invoke(
+            workflow_start,
+            workflow=workflow_name,
+            access_token=access_token,
+            parameters=parameters,
+            options=options,
+            follow=follow,
+        )
+
+        if follow:
+            # Monitor workflow status if follow flag is set
+            current_status = get_workflow_status(workflow_name, access_token).get("status")
+            while current_status in ["pending", "queued", "running"]:
+                time.sleep(TIMECHECK)
+                current_status = get_workflow_status(workflow_name, access_token).get(
+                    "status"
+                )
+                display_status(workflow_name, current_status)
+
+                if current_status == "finished":
+                    display_message(
+                        "Listing workflow output files...", msg_type="info"
+                    )
+                    ctx.invoke(
+                        get_files,
+                        workflow=workflow_name,
+                        access_token=access_token,
+                        output_format="url",
+                        human_readable_or_raw="raw",
+                    )
+
+    except Exception as e:
+        logging.debug(traceback.format_exc())
+        logging.debug(str(e))
+        display_message(
+            "Cannot run workflow: \n{}".format(str(e)),
+            msg_type="error",
+        )
+        sys.exit(1)
 
 
 @workflow_management_group.command("delete")
