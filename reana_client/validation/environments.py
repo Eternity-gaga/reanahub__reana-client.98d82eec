@@ -102,21 +102,20 @@ class EnvironmentValidatorBase:
         :param image: Full image name with tag if specified.
         :param kubernetes_uid: Kubernetes UID defined in workflow spec.
         """
-
-        if image not in self.validated_images:
-            image_name, image_tag = self._validate_image_tag(image)
-            exists_locally, _ = self._image_exists(image_name, image_tag)
-            if exists_locally or self.pull:
+        if image in self.validated_images:
+            return
+        image_name, image_tag = self._validate_image_tag(image)
+        exists_locally, exists_remotely = self._image_exists(image_name, image_tag)
+        if self.pull and not exists_locally and exists_remotely:
+            try:
                 uid, gids = self._get_image_uid_gids(image_name, image_tag)
-                self._validate_uid_gids(uid, gids, kubernetes_uid=kubernetes_uid)
-            else:
-                self.messages.append(
-                    {
-                        "type": "warning",
-                        "message": "UID/GIDs validation skipped, specify `--pull` to enable it.",
-                    }
-                )
-            self.validated_images.add(image)
+                self._validate_uid_gids(uid, gids, kubernetes_uid)
+            except Exception as e:
+                self.messages.append({
+                    "type": "warning",
+                    "message": f"Could not validate UID/GIDs for image {image}: {str(e)}"
+                })
+        self.validated_images.add(image)
 
     def _image_exists(self, image, tag):
         """Verify if image exists locally or remotely.
