@@ -83,21 +83,6 @@ def upload_files(files, basedir, workflow_id, access_token):
         file_path = cwl_file_object.get("location")
         abs_file_path = os.path.join(basedir, file_path)
 
-        if os.path.isdir(abs_file_path):
-            for root, dirs, files in os.walk(abs_file_path, topdown=False):
-                for next_path in files + dirs:
-                    location = os.path.join(root, next_path).replace(basedir + "/", "")
-                    upload_files(
-                        [{"location": location}],
-                        basedir,
-                        workflow_id,
-                        access_token,
-                    )
-        else:
-            with open(abs_file_path, "r") as f:
-                upload_file(workflow_id, f, file_path, access_token)
-                logging.error("File {} uploaded.".format(file_path))
-
 
 @click.command()
 @click.version_option(version=__version__)
