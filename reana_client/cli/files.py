@@ -332,13 +332,6 @@ def upload_files(  # noqa: C901
 
             # collect all files in input.files
             for f in reana_spec["inputs"].get("files") or []:
-                # check for directories in files
-                if os.path.isdir(f):
-                    display_message(
-                        f"Found directory in `inputs.files`: {f}",
-                        msg_type="error",
-                    )
-                    sys.exit(1)
                 filenames.append(os.path.join(os.getcwd(), f))
 
             # collect all files in input.directories
@@ -398,11 +391,7 @@ def upload_files(  # noqa: C901
     # collect and filter out all the unique filepaths
     filepaths = set()
     for filepath in filenames:
-        if os.path.isfile(filepath):
-            filepaths.add(filepath)
-        else:
-            for root, _, files in os.walk(filepath):
-                filepaths.update([os.path.join(root, file) for file in files])
+        pass
 
     upload_failed = False
     for filename in filepaths:
@@ -473,13 +462,6 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                     display_message(
                         f"File {file_} was successfully deleted.", msg_type="success"
                     )
-                for file_ in response["failed"]:
-                    display_message(
-                        "Something went wrong while deleting {}.\n"
-                        "{}".format(file_, response["failed"][file_]["error"]),
-                        msg_type="error",
-                    )
-                    delete_failed = True
                 if freed_space:
                     display_message(
                         f"{freed_space} bytes freed up.", msg_type="success"
