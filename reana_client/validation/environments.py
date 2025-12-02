@@ -63,39 +63,6 @@ def validate_environment(reana_yaml, pull=False):
 class EnvironmentValidatorBase:
     """REANA workflow environments validation base class."""
 
-    def __init__(self, workflow_steps=None, pull=False):
-        """Validate environments in REANA workflow.
-
-        :param workflow_steps: List of dictionaries which represents different steps involved in workflow.
-        :param pull: If true, attempt to pull remote environment image to perform GID/UID validation.
-        """
-        self.workflow_steps = workflow_steps
-        self.pull = pull
-        self.validated_images = set()
-        self.messages = []
-
-    def validate(self):
-        """Validate REANA workflow environments."""
-        try:
-            self.validate_environment()
-        except EnvironmentValidationError as e:
-            self.messages.append({"type": "error", "message": str(e)})
-            self.display_messages()
-            sys.exit(1)
-
-    def validate_environment(self):
-        """Validate environments in REANA workflow."""
-        raise NotImplementedError
-
-    def display_messages(self):
-        """Display messages in console."""
-        for msg in self.messages:
-            display_message(
-                msg["message"],
-                msg_type=msg["type"],
-                indented=True,
-            )
-
     def _validate_environment_image(self, image, kubernetes_uid=None):
         """Validate image environment.
 
@@ -117,67 +84,6 @@ class EnvironmentValidatorBase:
                     }
                 )
             self.validated_images.add(image)
-
-    def _image_exists(self, image, tag):
-        """Verify if image exists locally or remotely.
-
-        :returns: A tuple with two boolean values: image exists locally, image exists remotely.
-        """
-
-        image_exists_remotely = (
-            self._image_exists_in_gitlab_cern
-            if image.startswith(GITLAB_CERN_REGISTRY_PREFIX)
-            else self._image_exists_in_dockerhub
-        )
-
-        exists_locally = self._image_exists_locally(image, tag)
-        exists_remotely = image_exists_remotely(image, tag)
-
-        if not any([exists_locally, exists_remotely]):
-            raise EnvironmentValidationError(
-                "Environment image {} does not exist locally or remotely.".format(
-                    self._get_full_image_name(image, tag)
-                )
-            )
-        return exists_locally, exists_remotely
-
-    def _validate_uid_gids(self, uid, gids, kubernetes_uid=None):
-        """Check whether container UID and GIDs are valid."""
-        if WORKFLOW_RUNTIME_USER_GID not in gids:
-            if kubernetes_uid is None:
-                raise EnvironmentValidationError(
-                    "Environment image GID must be {}. GIDs {} were found.".format(
-                        WORKFLOW_RUNTIME_USER_GID, gids
-                    )
-                )
-            else:
-                self.messages.append(
-                    {
-                        "type": "warning",
-                        "message": "Environment image GID is recommended to be {}. GIDs {} were found.".format(
-                            WORKFLOW_RUNTIME_USER_GID, gids
-                        ),
-                    }
-                )
-        if kubernetes_uid is not None:
-            if kubernetes_uid != uid:
-                self.messages.append(
-                    {
-                        "type": "warning",
-                        "message": "`kubernetes_uid` set to {}. UID {} was found.".format(
-                            kubernetes_uid, uid
-                        ),
-                    }
-                )
-        elif uid != WORKFLOW_RUNTIME_USER_UID:
-            self.messages.append(
-                {
-                    "type": "info",
-                    "message": "Environment image uses UID {} but will run as UID {}.".format(
-                        uid, WORKFLOW_RUNTIME_USER_UID
-                    ),
-                }
-            )
 
     def _validate_image_tag(self, image):
         """Validate if image tag is valid."""
@@ -243,6 +149,140 @@ class EnvironmentValidatorBase:
             )
             return False
 
+    def _get_full_image_name(self, image, tag=None):
+        """Return full image name with tag if is passed."""
+        return "{}{}".format(image, ":{}".format(tag) if tag else "")
+
+    def __init__(self, workflow_steps=None, pull=False):
+        """Validate environments in REANA workflow.
+
+        :param workflow_steps: List of dictionaries which represents different steps involved in workflow.
+        :param pull: If true, attempt to pull remote environment image to perform GID/UID validation.
+        """
+        self.workflow_steps = workflow_steps
+        self.pull = pull
+        self.validated_images = set()
+        self.messages = []
+
+    def _image_exists(self, image, tag):
+        """Verify if image exists locally or remotely.
+
+        :returns: A tuple with two boolean values: image exists locally, image exists remotely.
+        """
+
+        image_exists_remotely = (
+            self._image_exists_in_gitlab_cern
+            if image.startswith(GITLAB_CERN_REGISTRY_PREFIX)
+            else self._image_exists_in_dockerhub
+        )
+
+        exists_locally = self._image_exists_locally(image, tag)
+        exists_remotely = image_exists_remotely(image, tag)
+
+        if not any([exists_locally, exists_remotely]):
+            raise EnvironmentValidationError(
+                "Environment image {} does not exist locally or remotely.".format(
+                    self._get_full_image_name(image, tag)
+                )
+            )
+        return exists_locally, exists_remotely
+
+    def validate(self):
+        """Validate REANA workflow environments."""
+        try:
+            self.validate_environment()
+        except EnvironmentValidationError as e:
+            self.messages.append({"type": "error", "message": str(e)})
+            self.display_messages()
+            sys.exit(1)
+
+    def _get_local_docker_images(self):
+        """Return a list with local docker images."""
+        from reana_commons.utils import run_command
+
+        # Check if docker is installed.
+        run_command("docker version", display=False, return_output=True)
+        docker_images = run_command(
+            'docker images --format "{{ .Repository }}:{{ .Tag }}"',
+            display=False,
+            return_output=True,
+        )
+        return docker_images.splitlines()
+
+    def _image_exists_in_dockerhub(self, image, tag):
+        """Verify if image exists in DockerHub."""
+        full_image = self._get_full_image_name(image, tag or "latest")
+        # Some images like `python:2.7-slim` require to specify `library`
+        # as a repository in order to work with DockerHub API v2
+        repository = "" if "/" in image else "library/"
+        docker_registry_url = DOCKER_REGISTRY_INDEX_URL.format(
+            repository=repository, image=image, tag=tag
+        )
+        # Remove traling slash if no tag was specified
+        if not tag:
+            docker_registry_url = docker_registry_url[:-1]
+        try:
+            response = requests.get(docker_registry_url)
+        except requests.exceptions.RequestException as e:
+            logging.error(e)
+            self.messages.append(
+                {
+                    "type": "error",
+                    "message": "Something went wrong when querying {}".format(
+                        docker_registry_url
+                    ),
+                }
+            )
+            return False
+
+        if not response.ok:
+            if response.status_code == 404:
+                msg = response.json().get("message")
+                self.messages.append(
+                    {
+                        "type": "warning",
+                        "message": "Environment image {} does not exist in Docker Hub: {}".format(
+                            full_image, msg
+                        ),
+                    }
+                )
+                return False
+            else:
+                self.messages.append(
+                    {
+                        "type": "warning",
+                        "message": "==> WARNING: Existence of environment image {} in Docker Hub could not be verified. Status code: {} {}".format(
+                            full_image,
+                            response.status_code,
+                            response.reason,
+                        ),
+                    }
+                )
+                return False
+        else:
+            self.messages.append(
+                {
+                    "type": "success",
+                    "message": "Environment image {} exists in Docker Hub.".format(
+                        full_image
+                    ),
+                }
+            )
+            return True
+
+    def display_messages(self):
+        """Display messages in console."""
+        for msg in self.messages:
+            display_message(
+                msg["message"],
+                msg_type=msg["type"],
+                indented=True,
+            )
+
+    def validate_environment(self):
+        """Validate environments in REANA workflow."""
+        raise NotImplementedError
+
     def _image_exists_in_gitlab_cern(self, image, tag):
         """Verify if image exists in GitLab CERN."""
         # Remove registry prefix
@@ -307,66 +347,43 @@ class EnvironmentValidatorBase:
                 )
                 return False
 
-    def _image_exists_in_dockerhub(self, image, tag):
-        """Verify if image exists in DockerHub."""
-        full_image = self._get_full_image_name(image, tag or "latest")
-        # Some images like `python:2.7-slim` require to specify `library`
-        # as a repository in order to work with DockerHub API v2
-        repository = "" if "/" in image else "library/"
-        docker_registry_url = DOCKER_REGISTRY_INDEX_URL.format(
-            repository=repository, image=image, tag=tag
-        )
-        # Remove traling slash if no tag was specified
-        if not tag:
-            docker_registry_url = docker_registry_url[:-1]
-        try:
-            response = requests.get(docker_registry_url)
-        except requests.exceptions.RequestException as e:
-            logging.error(e)
-            self.messages.append(
-                {
-                    "type": "error",
-                    "message": "Something went wrong when querying {}".format(
-                        docker_registry_url
-                    ),
-                }
-            )
-            return False
-
-        if not response.ok:
-            if response.status_code == 404:
-                msg = response.json().get("message")
-                self.messages.append(
-                    {
-                        "type": "warning",
-                        "message": "Environment image {} does not exist in Docker Hub: {}".format(
-                            full_image, msg
-                        ),
-                    }
+    def _validate_uid_gids(self, uid, gids, kubernetes_uid=None):
+        """Check whether container UID and GIDs are valid."""
+        if WORKFLOW_RUNTIME_USER_GID not in gids:
+            if kubernetes_uid is None:
+                raise EnvironmentValidationError(
+                    "Environment image GID must be {}. GIDs {} were found.".format(
+                        WORKFLOW_RUNTIME_USER_GID, gids
+                    )
                 )
-                return False
             else:
                 self.messages.append(
                     {
                         "type": "warning",
-                        "message": "==> WARNING: Existence of environment image {} in Docker Hub could not be verified. Status code: {} {}".format(
-                            full_image,
-                            response.status_code,
-                            response.reason,
+                        "message": "Environment image GID is recommended to be {}. GIDs {} were found.".format(
+                            WORKFLOW_RUNTIME_USER_GID, gids
                         ),
                     }
                 )
-                return False
-        else:
+        if kubernetes_uid is not None:
+            if kubernetes_uid != uid:
+                self.messages.append(
+                    {
+                        "type": "warning",
+                        "message": "`kubernetes_uid` set to {}. UID {} was found.".format(
+                            kubernetes_uid, uid
+                        ),
+                    }
+                )
+        elif uid != WORKFLOW_RUNTIME_USER_UID:
             self.messages.append(
                 {
-                    "type": "success",
-                    "message": "Environment image {} exists in Docker Hub.".format(
-                        full_image
+                    "type": "info",
+                    "message": "Environment image uses UID {} but will run as UID {}.".format(
+                        uid, WORKFLOW_RUNTIME_USER_UID
                     ),
                 }
             )
-            return True
 
     def _get_image_uid_gids(self, image, tag):
         """Obtain environment image UID and GIDs.
@@ -389,23 +406,6 @@ class EnvironmentValidatorBase:
             [int(gid) for gid in ids[-1].split()],
         )
         return uid, gids
-
-    def _get_full_image_name(self, image, tag=None):
-        """Return full image name with tag if is passed."""
-        return "{}{}".format(image, ":{}".format(tag) if tag else "")
-
-    def _get_local_docker_images(self):
-        """Return a list with local docker images."""
-        from reana_commons.utils import run_command
-
-        # Check if docker is installed.
-        run_command("docker version", display=False, return_output=True)
-        docker_images = run_command(
-            'docker images --format "{{ .Repository }}:{{ .Tag }}"',
-            display=False,
-            return_output=True,
-        )
-        return docker_images.splitlines()
 
 
 class EnvironmentValidatorSerial(EnvironmentValidatorBase):
