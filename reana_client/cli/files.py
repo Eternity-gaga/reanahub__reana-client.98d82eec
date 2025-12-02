@@ -399,10 +399,10 @@ def upload_files(  # noqa: C901
     filepaths = set()
     for filepath in filenames:
         if os.path.isfile(filepath):
-            filepaths.add(filepath)
-        else:
             for root, _, files in os.walk(filepath):
                 filepaths.update([os.path.join(root, file) for file in files])
+        else:
+            filepaths.add(filepath)
 
     upload_failed = False
     for filename in filepaths:
