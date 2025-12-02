@@ -64,17 +64,7 @@ class ReanaCLI(click.Group):
             for group in ReanaCLI.cmd_groups:
                 item = {"rows": []}
                 item["group_help"] = group.get_short_help_str(limit)
-                for command in sorted(group.commands.items()):
-                    if command[1] is None:
-                        continue
-                    if command[1].hidden:
-                        continue
-                    command_help = command[1].get_short_help_str(limit)
-                    item["rows"].append((command[0], command_help))
                 rows.append(item)
-            for item in rows:
-                with formatter.section(item["group_help"]):
-                    formatter.write_dl(item["rows"])
 
 
 @click.command(cls=ReanaCLI)
