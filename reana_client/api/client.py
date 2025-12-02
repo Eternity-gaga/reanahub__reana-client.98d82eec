@@ -838,7 +838,7 @@ def close_interactive_session(workflow, access_token):
             workflow_id_or_name=workflow,
             access_token=access_token,
         ).result()
-        if http_response.status_code == 200:
+        if http_response.status_code == 204:
             return response
         else:
             raise Exception(
@@ -855,7 +855,7 @@ def close_interactive_session(workflow, access_token):
         )
         raise Exception(e.response.json()["message"])
     except Exception as e:
-        raise e
+        return None
 
 
 def mv_files(source, target, workflow, access_token):
