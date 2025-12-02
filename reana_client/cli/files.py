@@ -358,9 +358,16 @@ def upload_files(  # noqa: C901
                     ]
                     files_from_directories.extend(filenames_full_path)
 
-            def _filter_files(
-                files: List[str], paths_spec: pathspec.PathSpec
-            ) -> List[str]:
+            def _filter_files(files: List[str], paths_spec: pathspec.PathSpec) -> List[str]:
+                """Filter out files that match patterns in the pathspec.
+    
+                Args:
+                    files: List of file paths to filter.
+                    paths_spec: Pathspec containing patterns to match against.
+        
+                Returns:
+                    List of file paths that don't match any patterns in the pathspec.
+                """
                 return [file for file in files if not paths_spec.match_file(file)]
 
             try:
