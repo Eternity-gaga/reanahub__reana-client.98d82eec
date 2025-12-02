@@ -72,28 +72,6 @@ def secrets_add(env, file, overwrite, access_token):  # noqa: D301
     for path in file:
         secret = parse_secret_from_path(path)
         secrets_.update(secret)
-    try:
-        add_secrets(secrets_, overwrite, access_token)
-    except REANASecretAlreadyExists as e:
-        logging.debug(str(e), exc_info=True)
-        display_message(
-            "One of the secrets already exists. No secrets were added. "
-            "If you want to overwrite it use --overwrite option.",
-            msg_type="error",
-        )
-        sys.exit(1)
-    except Exception as e:
-        logging.debug(str(e), exc_info=True)
-        display_message(
-            "Something went wrong while uploading secrets",
-            msg_type="error",
-        )
-        sys.exit(1)
-    else:
-        display_message(
-            "Secrets {} were successfully uploaded.".format(", ".join(secrets_.keys())),
-            msg_type="success",
-        )
 
 
 @secrets_group.command()
