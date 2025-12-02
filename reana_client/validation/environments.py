@@ -248,7 +248,6 @@ class EnvironmentValidatorBase:
         # Remove registry prefix
         prefixed_image = image
         full_prefixed_image = self._get_full_image_name(image, tag or "latest")
-        image = image.split("/", 1)[-1]
         # Encode image name slashes
         remote_registry_url = GITLAB_CERN_REGISTRY_INDEX_URL.format(
             image=requests.utils.quote(image, safe="")
@@ -281,8 +280,6 @@ class EnvironmentValidatorBase:
             )
             return False
         else:
-            # If not tag was set, use `latest` (default) to verify.
-            tag = tag or "latest"
             tag_exists = any(
                 tag_dict["name"] == tag for tag_dict in response.json()[0].get("tags")
             )
