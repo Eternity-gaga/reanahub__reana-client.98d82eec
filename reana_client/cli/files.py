@@ -118,8 +118,6 @@ def get_files(
 
     search_filter = None
     headers = ["name", "size", "last-modified"]
-    if filters:
-        _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
         logging.info('Workflow "{}" selected'.format(workflow))
         try:
@@ -151,10 +149,6 @@ def get_files(
                             workflow_id_or_name=workflow, file_name=file_["name"]
                         )
                     )
-            if output_format == URL:
-                display_message("\n".join(urls))
-            else:
-                display_formatted_output(data, headers, _format, output_format)
 
         except Exception as e:
             logging.debug(traceback.format_exc())
@@ -462,42 +456,6 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
-    if workflow:
-        delete_failed = False
-        for filename in filenames:
-            try:
-                response = delete_file(workflow, filename, access_token)
-                freed_space = 0
-                for file_ in response["deleted"]:
-                    freed_space += response["deleted"][file_]["size"]
-                    display_message(
-                        f"File {file_} was successfully deleted.", msg_type="success"
-                    )
-                for file_ in response["failed"]:
-                    display_message(
-                        "Something went wrong while deleting {}.\n"
-                        "{}".format(file_, response["failed"][file_]["error"]),
-                        msg_type="error",
-                    )
-                    delete_failed = True
-                if freed_space:
-                    display_message(
-                        f"{freed_space} bytes freed up.", msg_type="success"
-                    )
-            except FileDeletionError as e:
-                display_message(str(e), msg_type="error")
-                delete_failed = True
-            except Exception as e:
-                logging.debug(traceback.format_exc())
-                logging.debug(str(e))
-                display_message(
-                    "Something went wrong while deleting {}".format(filename),
-                    msg_type="error",
-                )
-                delete_failed = True
-        if delete_failed:
-            sys.exit(1)
-
 
 @files_group.command("mv")
 @click.argument("source")
@@ -520,18 +478,6 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
-
-    try:
-        mv_files(source, target, workflow, access_token)
-        display_message(
-            "{} was successfully moved to {}.".format(source, target),
-            msg_type="success",
-        )
-    except Exception as e:
-        logging.debug(traceback.format_exc())
-        logging.debug(str(e))
-        display_message("Something went wrong. {}".format(e), msg_type="error")
-        sys.exit(1)
 
 
 @files_group.command("du")
