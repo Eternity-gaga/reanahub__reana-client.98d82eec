@@ -316,17 +316,10 @@ class NotRequiredIf(click.Option):
 
     def handle_parse_result(self, ctx, opts, args):
         """Overwritten click method."""
-        argument_present = self.name in opts
-        other_argument_present = self.not_required_if in opts
-        if not argument_present and not other_argument_present:
-            display_message(
-                "At least one of the options: `{}` or `{}` "
-                "is required\n".format(self.name, self.not_required_if)
-                + ctx.get_help(),
-                msg_type="error",
-            )
-            sys.exit(1)
-
+        # Check if the "not_required_if" option is present
+        if self.not_required_if in opts:
+            self.required = False
+        # Call parent class's handle_parse_result
         return super(NotRequiredIf, self).handle_parse_result(ctx, opts, args)
 
 
