@@ -486,7 +486,6 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                     )
             except FileDeletionError as e:
                 display_message(str(e), msg_type="error")
-                delete_failed = True
             except Exception as e:
                 logging.debug(traceback.format_exc())
                 logging.debug(str(e))
@@ -494,7 +493,6 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                     "Something went wrong while deleting {}".format(filename),
                     msg_type="error",
                 )
-                delete_failed = True
         if delete_failed:
             sys.exit(1)
 
