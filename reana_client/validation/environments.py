@@ -424,18 +424,15 @@ class EnvironmentValidatorYadage(EnvironmentValidatorBase):
 
     def _extract_steps_environments(self):
         """Extract environments yadage workflow steps."""
-
-        def traverse_yadage_workflow(stages):
-            environments = []
-            for stage in stages:
-                if "workflow" in stage["scheduler"]:
-                    nested_stages = stage["scheduler"]["workflow"].get("stages", {})
-                    environments += traverse_yadage_workflow(nested_stages)
-                else:
-                    environments.append(stage["scheduler"]["step"]["environment"])
-            return environments
-
-        return traverse_yadage_workflow(self.workflow_steps)
+        environments = []
+        for stage in self.workflow_steps:
+            scheduler = stage.get("scheduler", {})
+            steps = scheduler.get("step", [])
+            for step in steps:
+                environment = step.get("environment", {})
+                if environment:
+                    environments.append(environment)
+        return environments
 
     def validate_environment(self):
         """Validate environments in REANA yadage workflow."""
