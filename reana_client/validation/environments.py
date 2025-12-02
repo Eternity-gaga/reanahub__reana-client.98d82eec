@@ -477,7 +477,6 @@ class EnvironmentValidatorCWL(EnvironmentValidatorBase):
 
         def _validate_workflow_environment(workflow_steps):
             """Validate environments in REANA CWL workflow steps."""
-            requirements = workflow_steps.get("requirements", [])
             images = list(filter(lambda req: "dockerPull" in req, requirements))
 
             for image in images:
