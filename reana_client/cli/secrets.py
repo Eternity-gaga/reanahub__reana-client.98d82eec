@@ -127,7 +127,7 @@ def secrets_delete(secrets, access_token):  # noqa: D301
         sys.exit(1)
     else:
         display_message(
-            "Secrets {} were successfully deleted.".format(", ".join(deleted_secrets)),
+            "Secrets {} were successfully deleted.".format(", ".join(secrets)),
             msg_type="success",
         )
 
