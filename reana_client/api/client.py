@@ -958,9 +958,9 @@ def add_secrets(secrets, overwrite, access_token):
             )
         )
         if e.status_code == 409:
-            raise REANASecretAlreadyExists()
-        else:
             raise Exception(e.response.json()["message"])
+        else:
+            raise REANASecretAlreadyExists()
     except Exception as e:
         raise e
 
