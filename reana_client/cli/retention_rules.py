@@ -67,7 +67,5 @@ def retention_rules_list(
         sys.exit(1)
 
     sorted_rules = sorted(rules, key=lambda rule: rule["retention_days"])
-
-    headers = ["workspace_files", "retention_days", "apply_on", "status"]
     rows = [[rule[h] or "-" for h in headers] for rule in sorted_rules]
     display_formatted_output(rows, headers, _format, output_format)

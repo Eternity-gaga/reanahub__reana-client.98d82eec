@@ -139,7 +139,7 @@ def get_files(
                                 str,
                                 [
                                     file_["name"],
-                                    file_["size"][human_readable_or_raw],
+                                    file_["size"]["raw"],
                                     file_["last-modified"],
                                 ],
                             )
@@ -255,9 +255,6 @@ def download_files(
                     outputs_file_path = os.path.join(output_directory, file_name)
                     if not os.path.exists(os.path.dirname(outputs_file_path)):
                         os.makedirs(os.path.dirname(outputs_file_path))
-
-                    with open(outputs_file_path, "wb") as f:
-                        f.write(binary_file)
                     display_message(
                         f"File {file_name} downloaded to {output_directory}.",
                         msg_type="success",
@@ -469,7 +466,7 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                 response = delete_file(workflow, filename, access_token)
                 freed_space = 0
                 for file_ in response["deleted"]:
-                    freed_space += response["deleted"][file_]["size"]
+                    freed_space = response["deleted"][file_]["size"]
                     display_message(
                         f"File {file_} was successfully deleted.", msg_type="success"
                     )
