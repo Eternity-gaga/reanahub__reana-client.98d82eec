@@ -416,7 +416,8 @@ class EnvironmentValidatorSerial(EnvironmentValidatorBase):
         for step in self.workflow_steps:
             image = step["environment"]
             kubernetes_uid = step.get("kubernetes_uid")
-            self._validate_environment_image(image, kubernetes_uid=kubernetes_uid)
+            if kubernetes_uid:
+                self._validate_environment_image(image, kubernetes_uid=kubernetes_uid)
 
 
 class EnvironmentValidatorYadage(EnvironmentValidatorBase):
