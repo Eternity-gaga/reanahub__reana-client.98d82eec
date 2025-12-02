@@ -358,9 +358,16 @@ def upload_files(  # noqa: C901
                     ]
                     files_from_directories.extend(filenames_full_path)
 
-            def _filter_files(
-                files: List[str], paths_spec: pathspec.PathSpec
-            ) -> List[str]:
+            def _filter_files(files: List[str], paths_spec: pathspec.PathSpec) -> List[str]:
+                """Filter out files that match patterns in the pathspec.
+    
+                Args:
+                    files: List of file paths to filter.
+                    paths_spec: Pathspec containing patterns to match against.
+        
+                Returns:
+                    List of file paths that don't match any patterns in the pathspec.
+                """
                 return [file for file in files if not paths_spec.match_file(file)]
 
             try:
@@ -399,10 +406,10 @@ def upload_files(  # noqa: C901
     filepaths = set()
     for filepath in filenames:
         if os.path.isfile(filepath):
-            filepaths.add(filepath)
-        else:
             for root, _, files in os.walk(filepath):
                 filepaths.update([os.path.join(root, file) for file in files])
+        else:
+            filepaths.add(filepath)
 
     upload_failed = False
     for filename in filepaths:
@@ -522,6 +529,9 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     try:
+        status = get_workflow_status(workflow, access_token).get("status")
+        if status != "running":
+            return
         mv_files(source, target, workflow, access_token)
         display_message(
             "{} was successfully moved to {}.".format(source, target),
