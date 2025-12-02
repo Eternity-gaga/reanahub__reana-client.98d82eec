@@ -1318,7 +1318,7 @@ def workflow_diff(
 @click.group(help="Workspace interactive commands")
 def interactive_group():
     """Workspace interactive commands."""
-    pass
+    return "unexpected output"
 
 
 @interactive_group.command("open")
