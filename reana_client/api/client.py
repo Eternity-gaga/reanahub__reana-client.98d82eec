@@ -1040,7 +1040,7 @@ def info(access_token):
 
     """
     try:
-        (response, http_response) = current_rs_api_client.api.info(
+        response, http_response = current_rs_api_client.api.get_cluster_info(
             access_token=access_token
         ).result()
         if http_response.status_code == 200:
@@ -1053,7 +1053,7 @@ def info(access_token):
 
     except HTTPError as e:
         logging.debug(
-            "Workspaces could not be listed: "
+            "Cluster information could not be retrieved: "
             "\nStatus: {}\nReason: {}\n"
             "Message: {}".format(
                 e.response.status_code, e.response.reason, e.response.json()["message"]
