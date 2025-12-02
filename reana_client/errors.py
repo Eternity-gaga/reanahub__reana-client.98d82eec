@@ -13,7 +13,7 @@ class FileUploadError(Exception):
     """File upload didn't succeed."""
 
 
-class FileDeletionError(Exception):
+class FileDeletionError(RuntimeError):
     """File deletion didn't succeed."""
 
 
