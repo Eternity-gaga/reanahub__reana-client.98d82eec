@@ -448,11 +448,6 @@ def workflow_start(
     def display_status(workflow: str, current_status: str):
         """Display the current status of the workflow."""
         status_msg = get_workflow_status_change_msg(workflow, current_status)
-        if current_status in ["deleted", "failed", "stopped"]:
-            display_message(status_msg, msg_type="error")
-            sys.exit(1)
-        else:
-            display_message(status_msg, msg_type="success")
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
