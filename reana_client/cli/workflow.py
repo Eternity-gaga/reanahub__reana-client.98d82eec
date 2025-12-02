@@ -422,9 +422,7 @@ def workflow_create(ctx, file, name, skip_validation, access_token):  # noqa: D3
     help="If set, follows the execution of the workflow until termination.",
 )
 @click.pass_context
-def workflow_start(
-    ctx, workflow, access_token, parameters, options, follow
-):  # noqa: D301
+def workflow_start(ctx, workflow, access_token, parameters, options, follow):
     """Start previously created workflow.
 
     The ``start`` command allows to start previously created workflow. The
@@ -434,88 +432,75 @@ def workflow_start(
     options can be repetitive. For example, to disable caching for the Serial
     workflow engine, you can set ``-o CACHE=off``.
 
-    Examples:\n
-    \t $ reana-client start -w myanalysis.42 -p sleeptime=10 -p myparam=4\n
-    \t $ reana-client start -w myanalysis.42 -p myparam1=myvalue1 -o CACHE=off
-    """
-    from reana_client.utils import get_api_url
-    from reana_client.api.client import (
-        get_workflow_parameters,
-        get_workflow_status,
-        start_workflow,
-    )
+    Examples:
 
-    def display_status(workflow: str, current_status: str):
-        """Display the current status of the workflow."""
-        status_msg = get_workflow_status_change_msg(workflow, current_status)
-        if current_status in ["deleted", "failed", "stopped"]:
-            display_message(status_msg, msg_type="error")
-            sys.exit(1)
-        else:
-            display_message(status_msg, msg_type="success")
+    	 $ reana-client start -w myanalysis.42 -p sleeptime=10 -p myparam=4
+
+    	 $ reana-client start -w myanalysis.42 -p myparam1=myvalue1 -o CACHE=off
+    """
+    from reana_client.api.client import get_workflow_parameters, start_workflow, get_workflow_status
+    from reana_client.utils import get_api_url
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
-    parsed_parameters = {"input_parameters": parameters, "operational_options": options}
-    if workflow:
-        if parameters or options:
-            try:
-                response = get_workflow_parameters(workflow, access_token)
-                workflow_type = response["type"]
-                original_parameters = response["parameters"]
-                validate_operational_options(
-                    workflow_type, parsed_parameters["operational_options"]
-                )
+    parsed_parameters = {
+        "input_parameters": parameters,
+        "operational_options": options,
+    }
 
-                parsed_parameters["input_parameters"] = validate_input_parameters(
-                    parsed_parameters["input_parameters"], original_parameters
-                )
-            except REANAValidationError as e:
-                display_message(e.message, msg_type="error")
-                sys.exit(1)
-            except Exception as e:
-                display_message(
-                    "Could not apply given input parameters: "
-                    "{0} \n{1}".format(parameters, str(e)),
-                    msg_type="error",
-                )
-                sys.exit(1)
+    if parameters or options:
         try:
-            logging.info("Connecting to {0}".format(get_api_url()))
-            response = start_workflow(workflow, access_token, parsed_parameters)
-            current_status = get_workflow_status(workflow, access_token).get("status")
-            display_status(workflow, current_status)
+            response = get_workflow_parameters(workflow, access_token)
+            workflow_type = response["type"]
+            original_parameters = response["parameters"]
 
-            if follow:
-                # keep printing the current status of the workflow
-                while current_status in ["pending", "queued", "running"]:
-                    time.sleep(TIMECHECK)
-                    current_status = get_workflow_status(workflow, access_token).get(
-                        "status"
-                    )
-                    display_status(workflow, current_status)
+            parsed_parameters["operational_options"] = validate_operational_options(
+                workflow_type, parsed_parameters["operational_options"]
+            )
+            parsed_parameters["input_parameters"] = validate_input_parameters(
+                parsed_parameters["input_parameters"], original_parameters
+            )
 
-                    if current_status == "finished":
-                        display_message(
-                            "Listing workflow output files...", msg_type="info"
-                        )
-                        ctx.invoke(
-                            get_files,
-                            workflow=workflow,
-                            access_token=access_token,
-                            output_format="url",
-                            human_readable_or_raw="raw",
-                        )
+        except REANAValidationError as e:
+            display_message(e.message, msg_type="error")
+            sys.exit(1)
         except Exception as e:
-            logging.debug(traceback.format_exc())
-            logging.debug(str(e))
             display_message(
-                "Cannot start workflow {}: \n{}".format(workflow, str(e)),
+                "Could not apply given input parameters: "
+                "{0} \n{1}".format(parameters, str(e)),
                 msg_type="error",
             )
             sys.exit(1)
+
+    try:
+        logging.info("Connecting to {0}".format(get_api_url()))
+        response = start_workflow(workflow, access_token, parsed_parameters)
+        workflow = response["workflow_name"] + "." + str(response["run_number"])
+        current_status = get_workflow_status(workflow, access_token).get("status")
+        display_message(
+            get_workflow_status_change_msg(workflow, current_status),
+            msg_type="success",
+        )
+
+        if follow:
+            while current_status in ["pending", "running"]:
+                time.sleep(TIMECHECK)
+                current_status = get_workflow_status(workflow, access_token).get("status")
+                display_message(
+                    get_workflow_status_change_msg(workflow, current_status),
+                    msg_type="info",
+                )
+
+    except Exception as e:
+        logging.debug(traceback.format_exc())
+        logging.debug(str(e))
+        display_message(
+            "Cannot start workflow {}: \n{}".format(workflow, str(e)),
+            msg_type="error",
+        )
+        sys.exit(1)
 
 
 @workflow_execution_group.command("restart")
