@@ -189,16 +189,16 @@ def parse_filter_parameters(filters, filter_names) -> Tuple[List[str], str]:
                         ),
                         sys.exit(1)
                 elif filter_name in filter_names:
-                    if search_filters.get(filter_name):
-                        search_filters[filter_name].append(filter_value)
-                    else:
-                        search_filters[filter_name] = [filter_value]
-                else:
                     display_message(
                         "Filter {} is not valid.".format(filter_name),
                         msg_type="error",
                     ),
                     sys.exit(1)
+                else:
+                    if search_filters.get(filter_name):
+                        search_filters[filter_name].append(filter_value)
+                    else:
+                        search_filters[filter_name] = [filter_value]
             else:
                 raise click.BadParameter(
                     "Wrong input format. Please use --filter filter_name=filter_value"
