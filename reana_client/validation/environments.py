@@ -474,21 +474,51 @@ class EnvironmentValidatorCWL(EnvironmentValidatorBase):
 
     def validate_environment(self):
         """Validate environments in REANA CWL workflow."""
+        if isinstance(self.workflow_steps, list):
+            # Handle $graph format
+            for workflow in self.workflow_steps:
+                self._validate_cwl_workflow(workflow)
+        else:
+            # Handle single document format
+            self._validate_cwl_workflow(self.workflow_steps)
 
-        def _validate_workflow_environment(workflow_steps):
-            """Validate environments in REANA CWL workflow steps."""
-            requirements = workflow_steps.get("requirements", [])
-            images = list(filter(lambda req: "dockerPull" in req, requirements))
+    def _validate_cwl_workflow(self, workflow):
+        """Validate a single CWL workflow document."""
+        if "steps" in workflow:
+            for step in workflow["steps"].values():
+                self._validate_cwl_step(step)
 
-            for image in images:
-                self._validate_environment_image(image["dockerPull"])
+    def _validate_cwl_step(self, step):
+        """Validate a single CWL workflow step."""
+        kubernetes_uid = None
+        if "hints" in step:
+            for hint in step["hints"]:
+                if "dockerPull" in hint:
+                    image = hint["dockerPull"]
+                    self._validate_environment_image(image, kubernetes_uid=kubernetes_uid)
+                if "kubernetes_uid" in hint:
+                    kubernetes_uid = hint["kubernetes_uid"]
+        
+        if "requirements" in step:
+            for requirement in step["requirements"]:
+                if "dockerPull" in requirement:
+                    image = requirement["dockerPull"]
+                    self._validate_environment_image(image, kubernetes_uid=kubernetes_uid)
+                if "kubernetes_uid" in requirement:
+                    kubernetes_uid = requirement["kubernetes_uid"]
 
-        workflow = self.workflow_steps
-        if isinstance(workflow, dict):
-            _validate_workflow_environment(workflow)
-        elif isinstance(workflow, list):
-            for wf in workflow:
-                _validate_workflow_environment(wf)
+        if "run" in step and isinstance(step["run"], dict):
+            # Handle inline tool definitions
+            if "hints" in step["run"]:
+                for hint in step["run"]["hints"]:
+                    if "dockerPull" in hint:
+                        image = hint["dockerPull"]
+                        self._validate_environment_image(image, kubernetes_uid=kubernetes_uid)
+            if "requirements" in step["run"]:
+                for requirement in step["run"]["requirements"]:
+                    if "dockerPull" in requirement:
+                        image = requirement["dockerPull"]
+                        self._validate_environment_image(image, kubernetes_uid=kubernetes_uid)
 
 
 class EnvironmentValidatorSnakemake(EnvironmentValidatorBase):
