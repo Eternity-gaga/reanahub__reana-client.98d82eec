@@ -123,22 +123,14 @@ class EnvironmentValidatorBase:
 
         :returns: A tuple with two boolean values: image exists locally, image exists remotely.
         """
-
-        image_exists_remotely = (
-            self._image_exists_in_gitlab_cern
-            if image.startswith(GITLAB_CERN_REGISTRY_PREFIX)
-            else self._image_exists_in_dockerhub
-        )
-
         exists_locally = self._image_exists_locally(image, tag)
-        exists_remotely = image_exists_remotely(image, tag)
-
-        if not any([exists_locally, exists_remotely]):
-            raise EnvironmentValidationError(
-                "Environment image {} does not exist locally or remotely.".format(
-                    self._get_full_image_name(image, tag)
-                )
-            )
+        exists_remotely = False
+    
+        if image.startswith(GITLAB_CERN_REGISTRY_PREFIX):
+            exists_remotely = self._image_exists_in_gitlab_cern(image, tag)
+        else:
+            exists_remotely = self._image_exists_in_dockerhub(image, tag)
+    
         return exists_locally, exists_remotely
 
     def _validate_uid_gids(self, uid, gids, kubernetes_uid=None):
