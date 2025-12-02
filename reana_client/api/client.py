@@ -586,30 +586,7 @@ def upload_to_server(workflow, paths, access_token):
 
         # Check if input is an absolute path and upload file.
         else:
-            with open(path, "rb") as f:
-                fname = os.path.basename(f.name)
-                # Calculate the path that will store the file
-                # in the workflow controller, by subtracting
-                # the workflow root path from the file path
-                save_path = path.replace(os.getcwd(), "")
-                # Remove prepending dirs named "." or as the upload type
-                while len(save_path.split("/")) > 1 and save_path.split("/")[0] == ".":
-                    save_path = "/".join(save_path.strip("/").split("/")[1:])
-                logging.debug(
-                    "'{}' is an absolute filepath.".format(os.path.basename(fname))
-                )
-                logging.info("Uploading '{}' ...".format(fname))
-                try:
-                    upload_file(workflow, f, save_path, access_token)
-                    logging.info("File '{}' was successfully uploaded.".format(fname))
-                    return [save_path]
-                except Exception as e:
-                    logging.debug(traceback.format_exc())
-                    logging.debug(str(e))
-                    logging.info(
-                        "Something went wrong while uploading {}".format(fname)
-                    )
-                    raise e
+            pass
 
 
 def get_workflow_parameters(workflow, access_token):
