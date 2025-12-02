@@ -441,21 +441,17 @@ class EnvironmentValidatorYadage(EnvironmentValidatorBase):
         """Validate environments in REANA yadage workflow."""
 
         def _check_environment(environment):
-            image = "{}{}".format(
-                environment["image"],
-                ":{}".format(environment["imagetag"])
-                if "imagetag" in environment
-                else "",
-            )
-            k8s_uid = next(
-                (
-                    resource["kubernetes_uid"]
-                    for resource in environment.get("resources", [])
-                    if "kubernetes_uid" in resource
-                ),
-                None,
-            )
-            self._validate_environment_image(image, kubernetes_uid=k8s_uid)
+            """Validate a Yadage docker-encapsulated environment.
+
+            :param environment: Dictionary containing environment specification.
+            :raises EnvironmentValidationError: If environment is invalid.
+            """
+            if "image" not in environment:
+                raise EnvironmentValidationError(
+                    'Docker-encapsulated environment must contain "image" field.'
+                )
+            kubernetes_uid = environment.get("kubernetes_uid")
+            self._validate_environment_image(environment["image"], kubernetes_uid=kubernetes_uid)
 
         steps_environments = self._extract_steps_environments()
         for environment in steps_environments:
