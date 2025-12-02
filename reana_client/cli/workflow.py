@@ -1240,76 +1240,100 @@ def workflow_delete(
 @add_access_token_options
 @check_connection
 @click.pass_context
-def workflow_diff(
-    ctx, workflow_a, workflow_b, brief, access_token, context_lines
-):  # noqa: D301
+def workflow_diff(ctx, workflow_a, workflow_b, brief, access_token,
+    context_lines):
     """Show diff between two workflows.
 
     The ``diff`` command allows to compare two workflows, the workflow_a and
     workflow_b, which must be provided as arguments. The output will show the
     difference in workflow run parameters, the generated files, the logs, etc.
 
-    Examples:\n
-    \t $ reana-client diff myanalysis.42 myotheranalysis.43\n
-    \t $ reana-client diff myanalysis.42 myotheranalysis.43 --brief
+    Examples:
+
+    	 $ reana-client diff myanalysis.42 myotheranalysis.43
+
+    	 $ reana-client diff myanalysis.42 myotheranalysis.43 --brief
     """
-    from reana_client.api.client import diff_workflows
+    from reana_client.api.client import (
+        get_workflow_parameters,
+        get_workflow_logs,
+        list_workflow_workspace,
+    )
+    from difflib import unified_diff
+    import json
 
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
-
-    def print_color_diff(lines):
-        for line in lines:
-            line_color = None
-            if line[0] == "@":
-                line_color = "cyan"
-            elif line[0] == "-":
-                line_color = "red"
-            elif line[0] == "+":
-                line_color = "green"
-            click.secho(line, fg=line_color)
-
-    leading_mark = "==>"
     try:
-        response = diff_workflows(
-            workflow_a, workflow_b, brief, access_token, str(context_lines)
-        )
-        if response.get("reana_specification"):
-            specification_diff = json.loads(response["reana_specification"])
-            nonempty_sections = {k: v for k, v in specification_diff.items() if v}
-            if not nonempty_sections:
-                click.secho(
-                    "{} No differences in REANA specifications.".format(leading_mark),
-                    bold=True,
-                    fg="yellow",
-                )
-            # Rename section workflow -> specification
-            if "workflow" in nonempty_sections:
-                nonempty_sections["specification"] = nonempty_sections.pop("workflow")
-            for section, content in nonempty_sections.items():
-                click.secho(
-                    "{} Differences in workflow {}".format(leading_mark, section),
-                    bold=True,
-                    fg="yellow",
-                )
-                print_color_diff(content)
-        display_message("")  # Leave 1 line for separation
-        workspace_diff = json.loads(response.get("workspace_listing"))
-        if workspace_diff:
-            workspace_diff = workspace_diff.splitlines()
-            click.secho(
-                "{} Differences in workflow workspace".format(leading_mark),
-                bold=True,
-                fg="yellow",
-            )
-            print_color_diff(workspace_diff)
+        # Get workflow parameters
+        params_a = get_workflow_parameters(workflow_a, access_token)
+        params_b = get_workflow_parameters(workflow_b, access_token)
+
+        # Compare parameters
+        click.secho("\n=== Parameters ===", bold=True)
+        params_diff = set(params_a['parameters'].items()) ^ set(params_b['parameters'].items())
+        if params_diff:
+            for param, value in sorted(params_diff):
+                click.echo(f"- {param}: {params_a['parameters'].get(param)}")
+                click.echo(f"+ {param}: {params_b['parameters'].get(param)}")
+        else:
+            click.echo("No differences in parameters")
+
+        # Compare logs if not in brief mode
+        if not brief:
+            click.secho("\n=== Logs ===", bold=True)
+            logs_a = json.loads(get_workflow_logs(workflow_a, access_token)['logs'])
+            logs_b = json.loads(get_workflow_logs(workflow_b, access_token)['logs'])
+            
+            # Compare job logs
+            jobs_a = set(logs_a['job_logs'].keys())
+            jobs_b = set(logs_b['job_logs'].keys())
+            
+            # Jobs in A but not in B
+            for job in jobs_a - jobs_b:
+                click.echo(f"- Job {job} only in {workflow_a}")
+            
+            # Jobs in B but not in A
+            for job in jobs_b - jobs_a:
+                click.echo(f"+ Job {job} only in {workflow_b}")
+            
+            # Common jobs
+            for job in jobs_a & jobs_b:
+                if logs_a['job_logs'][job] != logs_b['job_logs'][job]:
+                    click.echo(f"* Differences in job {job}:")
+                    for line in unified_diff(
+                        logs_a['job_logs'][job]['log'].splitlines(),
+                        logs_b['job_logs'][job]['log'].splitlines(),
+                        fromfile=workflow_a,
+                        tofile=workflow_b,
+                        n=context_lines
+                    ):
+                        click.echo(line)
+
+        # Compare workspace files
+        click.secho("\n=== Workspace Files ===", bold=True)
+        files_a = {f['name']: f for f in list_workflow_workspace(workflow_a, access_token)}
+        files_b = {f['name']: f for f in list_workflow_workspace(workflow_b, access_token)}
+        
+        # Files in A but not in B
+        for filename in set(files_a.keys()) - set(files_b.keys()):
+            click.echo(f"- File {filename} only in {workflow_a}")
+        
+        # Files in B but not in A
+        for filename in set(files_b.keys()) - set(files_a.keys()):
+            click.echo(f"+ File {filename} only in {workflow_b}")
+        
+        # Common files - compare content if not in brief mode
+        if not brief:
+            for filename in set(files_a.keys()) & set(files_b.keys()):
+                if files_a[filename]['size'] != files_b[filename]['size']:
+                    click.echo(f"* Size differs for {filename}:")
+                    click.echo(f"- {files_a[filename]['size']} bytes in {workflow_a}")
+                    click.echo(f"+ {files_b[filename]['size']} bytes in {workflow_b}")
 
     except Exception as e:
         logging.debug(traceback.format_exc())
         logging.debug(str(e))
         display_message(
-            "Something went wrong when trying to get diff:\n{}".format(str(e)),
+            f"Cannot compare workflows {workflow_a} and {workflow_b}: \n{str(e)}",
             msg_type="error",
         )
         sys.exit(1)
