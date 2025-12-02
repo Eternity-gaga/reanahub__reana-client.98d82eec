@@ -522,6 +522,9 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     try:
+        status = get_workflow_status(workflow, access_token).get("status")
+        if status != "running":
+            return
         mv_files(source, target, workflow, access_token)
         display_message(
             "{} was successfully moved to {}.".format(source, target),
