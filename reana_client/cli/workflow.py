@@ -349,11 +349,8 @@ def workflow_create(ctx, file, name, skip_validation, access_token):  # noqa: D3
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
-    # Check that name is not an UUIDv4.
-    # Otherwise it would mess up `--workflow` flag usage because no distinction
-    # could be made between the name and actual UUID of workflow.
-    if is_uuid_v4(name):
-        display_message("Workflow name cannot be a valid UUIDv4", msg_type="error")
+    if '-' in name and not is_uuid_v4(name):
+        display_message("Workflow name cannot contain hyphens unless it's a valid UUIDv4", msg_type="error")
         sys.exit(1)
 
     specification_filename = click.format_filename(file)
@@ -370,7 +367,6 @@ def workflow_create(ctx, file, name, skip_validation, access_token):  # noqa: D3
         workflow_name = response["workflow_name"]
 
         click.echo(click.style(workflow_name, fg="green"))
-        # check if command is called from wrapper command
         if "invoked_by_subcommand" in ctx.parent.__dict__:
             ctx.parent.workflow_name = workflow_name
     except Exception as e:
@@ -381,7 +377,6 @@ def workflow_create(ctx, file, name, skip_validation, access_token):  # noqa: D3
         )
         sys.exit(1)
 
-    # upload specification file by default
     ctx.invoke(
         upload_files,
         workflow=workflow_name,
