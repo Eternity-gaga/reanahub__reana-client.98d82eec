@@ -61,8 +61,6 @@ def ping(ctx, access_token):  # noqa: D301
             fg=msg_color,
         )
         logging.debug("Server response:\n{}".format(response))
-        if error:
-            sys.exit(1)
     except Exception as e:
         logging.debug(traceback.format_exc())
         logging.debug(str(e))
