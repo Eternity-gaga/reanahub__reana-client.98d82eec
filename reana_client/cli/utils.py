@@ -110,14 +110,10 @@ def check_connection(func):
 
 def add_workflow_option(func):
     """Add workflow related option to click commands."""
-
-    @click.option(
-        "-w",
-        "--workflow",
-        default=os.environ.get("REANA_WORKON", None),
+    @click.argument(
+        "workflow",
+        required=False,
         callback=workflow_uuid_or_name,
-        help="Name or UUID of the workflow. Overrides value of "
-        "REANA_WORKON environment variable.",
     )
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
