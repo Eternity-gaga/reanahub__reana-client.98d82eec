@@ -175,13 +175,6 @@ def create_workflow(reana_specification, name, access_token):
             workflow_name=name,
             access_token=access_token,
         ).result()
-        if http_response.status_code == 201:
-            return response
-        else:
-            raise Exception(
-                "Expected status code 201 but replied with "
-                "{status_code}".format(status_code=http_response.status_code)
-            )
 
     except HTTPError as e:
         logging.debug(
