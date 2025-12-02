@@ -55,8 +55,6 @@ def ping(access_token):
         )
         if e.response.status_code == 404:
             return {"status": "ERROR: INVALID SERVER", "error": True}
-        if e.response.status_code == 403:
-            return {"status": "ERROR: INVALID ACCESS TOKEN", "error": True}
         raise Exception(e.response)
     except Exception:
         return {"status": "ERROR: INVALID SERVER", "error": True}
