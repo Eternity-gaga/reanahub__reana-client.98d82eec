@@ -429,8 +429,6 @@ def download_file(workflow, file_name, access_token):
         )
 
         if http_response.status_code == 200:
-            return http_response.content, file_name, multiple_files_zipped
-        else:
             raise Exception(
                 "Error {status_code} {reason} {message}".format(
                     status_code=http_response.status_code,
@@ -438,6 +436,8 @@ def download_file(workflow, file_name, access_token):
                     message=http_response.json().get("message"),
                 )
             )
+        else:
+            return http_response.content, file_name, multiple_files_zipped
 
     except HTTPError as e:
         logging.debug(
