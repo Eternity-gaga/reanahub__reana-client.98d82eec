@@ -34,10 +34,12 @@ def findfiles(wo, fn=None):
     if isinstance(wo, dict):
         if wo.get("class") == "File":
             fn.append(wo)
-            findfiles(wo.get("secondaryFiles"), fn)
+            if wo.get("secondaryFiles"):
+                findfiles(wo.get("secondaryFiles"), fn)
         elif wo.get("class") == "Directory":
             fn.append(wo)
-            findfiles(wo.get("secondaryFiles"), fn)
+            if wo.get("secondaryFiles"):
+                findfiles(wo.get("secondaryFiles"), fn)
         else:
             for w in wo.values():
                 findfiles(w, fn)
