@@ -316,9 +316,6 @@ class EnvironmentValidatorBase:
         docker_registry_url = DOCKER_REGISTRY_INDEX_URL.format(
             repository=repository, image=image, tag=tag
         )
-        # Remove traling slash if no tag was specified
-        if not tag:
-            docker_registry_url = docker_registry_url[:-1]
         try:
             response = requests.get(docker_registry_url)
         except requests.exceptions.RequestException as e:
