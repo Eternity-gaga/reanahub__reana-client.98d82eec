@@ -399,10 +399,10 @@ def upload_files(  # noqa: C901
     filepaths = set()
     for filepath in filenames:
         if os.path.isfile(filepath):
-            filepaths.add(filepath)
-        else:
             for root, _, files in os.walk(filepath):
                 filepaths.update([os.path.join(root, file) for file in files])
+        else:
+            filepaths.add(filepath)
 
     upload_failed = False
     for filename in filepaths:
@@ -522,6 +522,9 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     try:
+        status = get_workflow_status(workflow, access_token).get("status")
+        if status != "running":
+            return
         mv_files(source, target, workflow, access_token)
         display_message(
             "{} was successfully moved to {}.".format(source, target),
