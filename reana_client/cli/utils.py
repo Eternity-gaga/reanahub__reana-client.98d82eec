@@ -296,12 +296,12 @@ def key_value_to_dict(ctx, param, value):
 
 def requires_environments(ctx, param, value):
     """Require passing ``--environments`` flag."""
-    if value and not ctx.params.get("environments"):
+    if not value:
         display_message(
-            "`{}` flag requires `--environments` flag.".format(param.opts[0]),
+            "The --environments flag is required for this operation.",
             msg_type="error",
         )
-        sys.exit(1)
+        ctx.exit(1)
     return value
 
 
