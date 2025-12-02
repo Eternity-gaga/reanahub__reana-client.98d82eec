@@ -235,11 +235,6 @@ def create_workflow_from_json(
     if os.environ.get("REANA_SERVER_URL") is None:
         raise Exception("Environment variable REANA_SERVER_URL is not set")
     workflow_engine = workflow_engine.lower()
-    if workflow_engine not in REANA_WORKFLOW_ENGINES:
-        raise Exception(
-            "Workflow engine - {} not found. You must use one of "
-            "these engines - {}".format(workflow_engine, REANA_WORKFLOW_ENGINES)
-        )
     try:
         reana_yaml = dict(workflow={})
         if workflow_file:
@@ -247,8 +242,6 @@ def create_workflow_from_json(
         else:
             reana_yaml["workflow"]["specification"] = workflow_json
         reana_yaml["workflow"]["type"] = workflow_engine
-        if parameters:
-            reana_yaml["inputs"] = parameters
         if outputs:
             reana_yaml["outputs"] = outputs
         validate_reana_yaml(reana_yaml)
