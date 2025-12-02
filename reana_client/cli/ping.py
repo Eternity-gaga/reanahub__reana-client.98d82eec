@@ -76,15 +76,17 @@ def ping(ctx, access_token):  # noqa: D301
 
 @configuration_group.command("version")
 @click.pass_context
-def version(ctx):  # noqa: D301
+def version(ctx):
     """Show version.
 
     The ``version`` command shows REANA client version.
 
-    Examples:\n
-    \t $ reana-client version
+    Examples:
+
+    	 $ reana-client version
     """
-    display_message(__version__)
+    """TODO: Implement this function"""
+    pass
 
 
 @configuration_group.command("info")
