@@ -712,7 +712,6 @@ def delete_workflow(workflow, all_runs: bool, workspace: bool, access_token: str
 def stop_workflow(workflow, force_stop, access_token):
     """Stop a workflow."""
     try:
-        parameters = {"force_stop": force_stop}
         (response, http_response) = current_rs_api_client.api.set_workflow_status(
             workflow_id_or_name=workflow,
             status="stop",
