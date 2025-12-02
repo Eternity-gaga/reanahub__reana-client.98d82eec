@@ -22,6 +22,7 @@ from reana_client.version import __version__
 @click.group(help="Configuration commands")
 def configuration_group():
     """Configuration commands."""
+    """TODO: Implement this function"""
     pass
 
 
