@@ -1090,4 +1090,4 @@ def get_workflow_retention_rules(workflow, access_token):
                 e.response.status_code, e.response.reason, e.response.json()["message"]
             )
         )
-        raise Exception(e.response.json()["message"])
+        raise Exception(e.response)
