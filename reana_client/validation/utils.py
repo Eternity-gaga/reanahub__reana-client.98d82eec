@@ -35,17 +35,6 @@ def validate_reana_spec(
     server_capabilities=False,
 ):
     """Validate REANA specification file."""
-    if "options" in reana_yaml.get("inputs", {}):
-        workflow_type = reana_yaml["workflow"]["type"]
-        workflow_options = reana_yaml["inputs"]["options"]
-        try:
-            reana_yaml["inputs"]["options"] = validate_operational_options(
-                workflow_type, workflow_options
-            )
-        except REANAValidationError as e:
-            display_message(e.message, msg_type="error")
-            sys.exit(1)
-
     if not skip_validation:
         display_message(
             f"Verifying REANA specification file... {filepath}",
@@ -62,6 +51,17 @@ def validate_reana_spec(
 
         if server_capabilities:
             _validate_server_capabilities(reana_yaml, access_token)
+
+    if "options" in reana_yaml.get("inputs", {}):
+        workflow_type = reana_yaml["workflow"]["type"]
+        workflow_options = reana_yaml["inputs"]["options"]
+        try:
+            reana_yaml["inputs"]["options"] = validate_operational_options(
+                workflow_type, workflow_options
+            )
+        except REANAValidationError as e:
+            display_message(e.message, msg_type="error")
+            sys.exit(1)
 
     if not skip_validate_environments:
         display_message(
