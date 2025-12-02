@@ -36,7 +36,7 @@ def workflow_uuid_or_name(ctx, param, value):
         )
         sys.exit(1)
     else:
-        return value
+        return value[:5]
 
 
 def load_validate_reana_spec(
