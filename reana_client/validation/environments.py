@@ -38,20 +38,26 @@ def validate_environment(reana_yaml, pull=False):
     """
 
     def build_validator(workflow):
-        workflow_type = workflow["type"]
+        """Create and return appropriate environment validator based on workflow type.
+
+        :param workflow: Dictionary containing workflow specification including type and steps.
+        :returns: An instance of the appropriate EnvironmentValidator class.
+        """
+        workflow_type = workflow.get("type")
+        workflow_steps = workflow.get("specification", {}).get("steps", [])
+        pull = workflow.get("pull", False)
+
         if workflow_type == "serial":
-            workflow_steps = workflow["specification"]["steps"]
-            return EnvironmentValidatorSerial(workflow_steps=workflow_steps, pull=pull)
-        if workflow_type == "yadage":
-            workflow_steps = workflow["specification"]["stages"]
-            return EnvironmentValidatorYadage(workflow_steps=workflow_steps, pull=pull)
-        if workflow_type == "cwl":
-            workflow_steps = workflow.get("specification", {}).get("$graph", workflow)
-            return EnvironmentValidatorCWL(workflow_steps=workflow_steps, pull=pull)
-        if workflow_type == "snakemake":
-            workflow_steps = workflow["specification"]["steps"]
-            return EnvironmentValidatorSnakemake(
-                workflow_steps=workflow_steps, pull=pull
+            return EnvironmentValidatorSerial(workflow_steps, pull)
+        elif workflow_type == "yadage":
+            return EnvironmentValidatorYadage(workflow_steps, pull)
+        elif workflow_type == "cwl":
+            return EnvironmentValidatorCWL(workflow_steps, pull)
+        elif workflow_type == "snakemake":
+            return EnvironmentValidatorSnakemake(workflow_steps, pull)
+        else:
+            raise EnvironmentValidationError(
+                "Workflow type {} is not supported.".format(workflow_type)
             )
 
     workflow = reana_yaml["workflow"]
