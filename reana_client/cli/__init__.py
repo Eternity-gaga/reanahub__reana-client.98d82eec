@@ -49,11 +49,9 @@ class ReanaCLI(click.Group):
 
     def __init__(self, name=None, commands=None, **attrs):
         """Initialize REANA client commands."""
-        disable_warnings()
-        click.Group.__init__(self, name, **attrs)
-        for group in ReanaCLI.cmd_groups:
-            for cmd in group.commands.items():
-                self.add_command(cmd=cmd[1], name=cmd[0])
+        super(ReanaCLI, self).__init__(name=name, commands=commands, **attrs)
+        for group in self.cmd_groups:
+            self.add_command(group)
 
     def format_commands(self, ctx, formatter):
         """Overides default click cmd display."""
