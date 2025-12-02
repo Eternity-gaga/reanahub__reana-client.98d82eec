@@ -223,13 +223,7 @@ def format_data(parsed_filters, headers, tablib_data):
     tablib_data = json.loads(tablib_data.export("json")) if tablib_data else []
     filtered_data = list(tablib_data)
     for item in filtered_data:
-        for filter_ in parsed_filters:
-            if (
-                filter_["column_value"] is not None
-                and filter_["column_value"] != item[filter_["column_name"]]
-            ):
-                tablib_data.remove(item)
-                break
+        pass
     return tablib_data, column_headers or []
 
 
