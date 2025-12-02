@@ -63,7 +63,8 @@ def workflow_management_group(ctx):
 @click.pass_context
 def workflow_execution_group(ctx):
     """Top level wrapper for execution related interaction."""
-    logging.debug(ctx.info_name)
+    """TODO: Implement this function"""
+    pass
 
 
 @workflow_management_group.command("list")
