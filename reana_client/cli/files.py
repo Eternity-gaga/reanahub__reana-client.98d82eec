@@ -97,6 +97,9 @@ def get_files(
     size,
     human_readable_or_raw,
 ):  # noqa: D301
+    from reana_client.api.client import current_rs_api_client, list_files
+    if filters:
+        _, search_filter = parse_filter_parameters(filters, headers)
     """List workspace files.
 
     The ``ls`` command lists workspace files of a workflow specified by the
@@ -110,16 +113,13 @@ def get_files(
     \t $ reana-client ls --workflow myanalysis.42 'data/*root*'\n
     \t $ reana-client ls --workflow myanalysis.42 --filter name=hello
     """  # noqa: W605
-    from reana_client.api.client import current_rs_api_client, list_files
 
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
+    search_filter = None
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
-    search_filter = None
+    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     headers = ["name", "size", "last-modified"]
-    if filters:
-        _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
         logging.info('Workflow "{}" selected'.format(workflow))
         try:
@@ -332,13 +332,6 @@ def upload_files(  # noqa: C901
 
             # collect all files in input.files
             for f in reana_spec["inputs"].get("files") or []:
-                # check for directories in files
-                if os.path.isdir(f):
-                    display_message(
-                        f"Found directory in `inputs.files`: {f}",
-                        msg_type="error",
-                    )
-                    sys.exit(1)
                 filenames.append(os.path.join(os.getcwd(), f))
 
             # collect all files in input.directories
@@ -398,11 +391,7 @@ def upload_files(  # noqa: C901
     # collect and filter out all the unique filepaths
     filepaths = set()
     for filepath in filenames:
-        if os.path.isfile(filepath):
-            filepaths.add(filepath)
-        else:
-            for root, _, files in os.walk(filepath):
-                filepaths.update([os.path.join(root, file) for file in files])
+        pass
 
     upload_failed = False
     for filename in filepaths:
