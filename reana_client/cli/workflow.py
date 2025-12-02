@@ -1275,6 +1275,16 @@ def workflow_diff(
         response = diff_workflows(
             workflow_a, workflow_b, brief, access_token, str(context_lines)
         )
+        display_message("")  # Leave 1 line for separation
+        workspace_diff = json.loads(response.get("workspace_listing"))
+        if workspace_diff:
+            workspace_diff = workspace_diff.splitlines()
+            click.secho(
+                "{} Differences in workflow workspace".format(leading_mark),
+                bold=True,
+                fg="yellow",
+            )
+            print_color_diff(workspace_diff)
         if response.get("reana_specification"):
             specification_diff = json.loads(response["reana_specification"])
             nonempty_sections = {k: v for k, v in specification_diff.items() if v}
@@ -1294,16 +1304,6 @@ def workflow_diff(
                     fg="yellow",
                 )
                 print_color_diff(content)
-        display_message("")  # Leave 1 line for separation
-        workspace_diff = json.loads(response.get("workspace_listing"))
-        if workspace_diff:
-            workspace_diff = workspace_diff.splitlines()
-            click.secho(
-                "{} Differences in workflow workspace".format(leading_mark),
-                bold=True,
-                fg="yellow",
-            )
-            print_color_diff(workspace_diff)
 
     except Exception as e:
         logging.debug(traceback.format_exc())
