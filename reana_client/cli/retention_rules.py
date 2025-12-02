@@ -57,14 +57,6 @@ def retention_rules_list(
     Example:\n
     \t $ reana-client retention-rules-list -w myanalysis.42
     """
-    try:
-        rules = get_workflow_retention_rules(workflow, access_token).get(
-            "retention_rules", []
-        )
-    except Exception as e:
-        logging.debug(e, exc_info=True)
-        display_message(str(e), msg_type="error")
-        sys.exit(1)
 
     sorted_rules = sorted(rules, key=lambda rule: rule["retention_days"])
 

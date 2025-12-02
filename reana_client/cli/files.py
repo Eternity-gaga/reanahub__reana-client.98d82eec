@@ -113,8 +113,6 @@ def get_files(
     from reana_client.api.client import current_rs_api_client, list_files
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     search_filter = None
     headers = ["name", "size", "last-modified"]
@@ -207,9 +205,7 @@ def download_files(
         """
         if multiple_files_zipped:
             with zipfile.ZipFile(io.BytesIO(binary_file)) as zip_file:
-                for entry in zip_file.infolist():
-                    if not entry.is_dir():
-                        click.echo(zip_file.read(entry), nl=False)
+                pass
         else:
             click.echo(binary_file, nl=False)
 
@@ -257,7 +253,10 @@ def download_files(
                         os.makedirs(os.path.dirname(outputs_file_path))
 
                     with open(outputs_file_path, "wb") as f:
-                        f.write(binary_file)
+                        if multiple_files_zipped:
+                            f.write(binary_file)
+                        else:
+                            f.write(binary_file)
                     display_message(
                         f"File {file_name} downloaded to {output_directory}.",
                         msg_type="success",
@@ -358,9 +357,16 @@ def upload_files(  # noqa: C901
                     ]
                     files_from_directories.extend(filenames_full_path)
 
-            def _filter_files(
-                files: List[str], paths_spec: pathspec.PathSpec
-            ) -> List[str]:
+            def _filter_files(files: List[str], paths_spec: pathspec.PathSpec) -> List[str]:
+                """Filter out files that match patterns in the pathspec.
+    
+                Args:
+                    files: List of file paths to filter.
+                    paths_spec: Pathspec containing patterns to match against.
+        
+                Returns:
+                    List of file paths that don't match any patterns in the pathspec.
+                """
                 return [file for file in files if not paths_spec.match_file(file)]
 
             try:
