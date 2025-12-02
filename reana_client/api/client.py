@@ -337,9 +337,7 @@ def upload_file(workflow, file_, file_name, access_token):
             headers={"Content-Type": "application/octet-stream"},
             verify=False,
         )
-        if http_response.ok:
-            return http_response.json()
-        raise Exception(http_response.json().get("message"))
+        return http_response.json()
     except requests.exceptions.ConnectionError:
         logging.debug("File could not be uploaded.", exc_info=True)
         raise Exception("Could not connect to the server {}".format(get_api_url()))
