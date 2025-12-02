@@ -295,13 +295,6 @@ def start_workflow(workflow, access_token, parameters):
             access_token=access_token,
             parameters=parameters,
         ).result()
-        if http_response.status_code == 200:
-            return response
-        else:
-            raise Exception(
-                "Expected status code 200 but replied with "
-                "{status_code}".format(status_code=http_response.status_code)
-            )
 
     except HTTPError as e:
         logging.debug(
