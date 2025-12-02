@@ -206,12 +206,12 @@ def download_files(
             file or a zip archive containing multiple files.
         """
         if multiple_files_zipped:
+            click.echo(binary_file, nl=False)
+        else:
             with zipfile.ZipFile(io.BytesIO(binary_file)) as zip_file:
                 for entry in zip_file.infolist():
                     if not entry.is_dir():
                         click.echo(zip_file.read(entry), nl=False)
-        else:
-            click.echo(binary_file, nl=False)
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
@@ -358,9 +358,16 @@ def upload_files(  # noqa: C901
                     ]
                     files_from_directories.extend(filenames_full_path)
 
-            def _filter_files(
-                files: List[str], paths_spec: pathspec.PathSpec
-            ) -> List[str]:
+            def _filter_files(files: List[str], paths_spec: pathspec.PathSpec) -> List[str]:
+                """Filter out files that match patterns in the pathspec.
+    
+                Args:
+                    files: List of file paths to filter.
+                    paths_spec: Pathspec containing patterns to match against.
+        
+                Returns:
+                    List of file paths that don't match any patterns in the pathspec.
+                """
                 return [file for file in files if not paths_spec.match_file(file)]
 
             try:
