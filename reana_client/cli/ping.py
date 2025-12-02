@@ -43,7 +43,6 @@ def ping(ctx, access_token):  # noqa: D301
 
         logging.info("Connecting to {0}".format(get_api_url()))
         response = rs_ping(access_token)
-        error = response.get("error")
         msg_color = "red" if error else "green"
         click.secho(
             "REANA server: {0}\n"
