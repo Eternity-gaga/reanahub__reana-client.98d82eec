@@ -56,61 +56,59 @@ def quota_group():
 @add_access_token_options
 @click.pass_context
 @check_connection
-def quota_show(
-    ctx, access_token, resource, resources, report, human_readable_or_raw
-):  # noqa: D301
+def quota_show(ctx, access_token, resource, resources, report,
+    human_readable_or_raw):
     """Show user quota.
 
     The ``quota-show`` command displays quota usage for the user.
 
-    Examples:\n
-    \t $ reana-client quota-show --resource disk --report limit\n
-    \t $ reana-client quota-show --resource disk --report usage\n
-    \t $ reana-client quota-show --resource disk\n
-    \t $ reana-client quota-show --resources
+    Examples:
+
+    	 $ reana-client quota-show --resource disk --report limit
+
+    	 $ reana-client quota-show --resource disk --report usage
+
+    	 $ reana-client quota-show --resource disk
+
+    	 $ reana-client quota-show --resources
     """
-    from reana_client.api.client import get_user_quota
-
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
-
     try:
-        quota = get_user_quota(access_token)
-
         if resources:
-            return display_message("\n".join(quota.keys()))
+            # Display available resources
+            available_resources = ['cpu', 'disk']
+            display_message('\n'.join(available_resources))
+            return
 
-        if resource not in quota.keys():
-            display_message(
-                "Error: resource '{}' is not valid.\n"
-                "Available resources are: '{}'.".format(
-                    resource,
-                    "', '".join(sorted(quota.keys())),
-                ),
-                msg_type="error",
-            )
+        if not resource:
+            display_message('Please specify a resource with --resource or use --resources to list available resources',
+                           msg_type='error')
             sys.exit(1)
-        if not report:
-            resource_usage, health = get_quota_resource_usage(
-                quota[resource], human_readable_or_raw
-            )
-            health_color = REANA_RESOURCE_HEALTH_COLORS.get(health)
-            return click.secho(resource_usage, fg=health_color)
 
-        result = (
-            quota[resource][report][human_readable_or_raw]
-            if quota[resource].get(report)
-            and quota[resource].get(report).get("raw", 0) > 0
-            else "No {}.".format(report)
-        )
-        return display_message(result)
+        quota_info = get_quota_resource_usage(access_token, resource)
+
+        if report == 'limit':
+            value = quota_info.get('limit', {}).get('raw', 0)
+            if human_readable_or_raw == 'human-readable':
+                value = quota_info.get('limit', {}).get('human_readable', 'N/A')
+            display_message(f"Limit for {resource}: {value}")
+        elif report == 'usage':
+            value = quota_info.get('usage', {}).get('raw', 0)
+            if human_readable_or_raw == 'human-readable':
+                value = quota_info.get('usage', {}).get('human_readable', 'N/A')
+            display_message(f"Usage for {resource}: {value}")
+        else:
+            # Show both limit and usage if no report type specified
+            limit = quota_info.get('limit', {}).get('human_readable', 'N/A')
+            usage = quota_info.get('usage', {}).get('human_readable', 'N/A')
+            if human_readable_or_raw == 'raw':
+                limit = quota_info.get('limit', {}).get('raw', 0)
+                usage = quota_info.get('usage', {}).get('raw', 0)
+            display_message(f"Quota for {resource}:\n"
+                           f"  Limit: {limit}\n"
+                           f"  Usage: {usage}")
 
     except Exception as e:
         logging.debug(str(e), exc_info=True)
-        display_message(
-            "Something went wrong while retrieving quota related data",
-            msg_type="error",
-        )
+        display_message('Could not retrieve quota information: {}'.format(str(e)),
+                       msg_type='error')
         sys.exit(1)
