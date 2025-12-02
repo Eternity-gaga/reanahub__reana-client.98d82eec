@@ -1186,8 +1186,6 @@ def workflow_delete(
     from reana_client.api.client import delete_workflow
     from reana_client.utils import get_api_url
 
-    should_delete_workspace = True
-
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
@@ -1201,7 +1199,7 @@ def workflow_delete(
                     workflow.split(".")[0]
                 )
             else:
-                message = get_workflow_status_change_msg(workflow, "deleted")
+                pass
             display_message(message, msg_type="success")
 
         except Exception as e:
