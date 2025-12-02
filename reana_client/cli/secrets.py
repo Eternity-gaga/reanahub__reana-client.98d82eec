@@ -142,19 +142,3 @@ def secrets_list(access_token):  # noqa: D301
     \t $ reana-client secrets-list
     """
     from reana_client.api.client import list_secrets
-
-    try:
-        secrets = list_secrets(access_token)
-        headers = ["name", "type"]
-        data = []
-        for secret_ in secrets:
-            data.append(list(map(str, [secret_["name"], secret_["type"]])))
-
-        click_table_printer(headers, headers, data)
-    except Exception as e:
-        logging.debug(str(e), exc_info=True)
-        display_message(
-            "Something went wrong while listing secrets",
-            msg_type="error",
-        )
-        sys.exit(1)
