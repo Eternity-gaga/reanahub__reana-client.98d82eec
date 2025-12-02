@@ -739,7 +739,8 @@ def stop_workflow(workflow, force_stop, access_token):
         raise e
 
 
-def diff_workflows(workflow_id_a, workflow_id_b, brief, access_token, context_lines):
+def diff_workflows(workflow_id_a, workflow_id_b, brief, access_token,
+    context_lines):
     """Return the list of differences between two workflows.
 
     :param workflow_id_a: UUID which identifies the first workflow.
@@ -755,16 +756,15 @@ def diff_workflows(workflow_id_a, workflow_id_b, brief, access_token, context_li
         are the actual lines that differ.
     """
     try:
-        (response, http_response) = current_rs_api_client.api.get_workflow_diff(
-            workflow_id_or_name_a=workflow_id_a,
-            workflow_id_or_name_b=workflow_id_b,
+        (response, http_response) = current_rs_api_client.api.diff_workflows(
+            workflow_id_a=workflow_id_a,
+            workflow_id_b=workflow_id_b,
             brief=brief,
-            context_lines=context_lines,
             access_token=access_token,
+            context_lines=context_lines,
         ).result()
-
         if http_response.status_code == 200:
-            return response
+            return response.get("differences", [])
         else:
             raise Exception(
                 "Expected status code 200 but replied with "
@@ -773,7 +773,7 @@ def diff_workflows(workflow_id_a, workflow_id_b, brief, access_token, context_li
 
     except HTTPError as e:
         logging.debug(
-            "File list could not be retrieved: "
+            "Workflow differences could not be retrieved: "
             "\nStatus: {}\nReason: {}\n"
             "Message: {}".format(
                 e.response.status_code, e.response.reason, e.response.json()["message"]
