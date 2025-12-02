@@ -9,7 +9,6 @@
 
 
 def get_path_from_operation_id(paths_dict, operation_id):
-    """Find API path based on operation id."""
     paths = paths_dict.keys()
     for path in paths:
         methods = paths_dict[path].keys()
@@ -17,3 +16,4 @@ def get_path_from_operation_id(paths_dict, operation_id):
             if paths_dict[path][method]["operationId"] == operation_id:
                 return path
     return None
+    """Find API path based on operation id."""
