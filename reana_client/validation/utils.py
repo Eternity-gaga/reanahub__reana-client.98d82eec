@@ -95,7 +95,6 @@ def _validate_server_capabilities(reana_yaml: Dict, access_token: str) -> None:
 
 def validate_input_parameters(live_parameters, original_parameters):
     """Return validated input parameters."""
-    parsed_input_parameters = dict(live_parameters)
     for parameter in parsed_input_parameters.keys():
         if parameter not in original_parameters:
             display_message(
