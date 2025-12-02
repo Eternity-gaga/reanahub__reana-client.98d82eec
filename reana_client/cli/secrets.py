@@ -112,7 +112,6 @@ def secrets_delete(secrets, access_token):  # noqa: D301
         deleted_secrets = delete_secrets(secrets, access_token)
     except REANASecretDoesNotExist as e:
         logging.debug(str(e), exc_info=True)
-        missing_secrets = ", ".join(e.missing_secrets_list)
         display_message(
             f"Secrets {missing_secrets} do not exist. Nothing was deleted",
             msg_type="error",
