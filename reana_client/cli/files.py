@@ -257,7 +257,10 @@ def download_files(
                         os.makedirs(os.path.dirname(outputs_file_path))
 
                     with open(outputs_file_path, "wb") as f:
-                        f.write(binary_file)
+                        if multiple_files_zipped:
+                            f.write(binary_file)
+                        else:
+                            f.write(binary_file)
                     display_message(
                         f"File {file_name} downloaded to {output_directory}.",
                         msg_type="success",
