@@ -198,7 +198,8 @@ def download_files(
     """
     from reana_client.api.client import download_file, get_workflow_specification
 
-    def display_files_content(binary_file: bytes, multiple_files_zipped: bool) -> None:
+    def display_files_content(binary_file: bytes, multiple_files_zipped: bool
+        ) ->None:
         """Write file(s) content to the standard output.
 
         :param binary_file: The file(s) to print to the standard output.
@@ -206,12 +207,14 @@ def download_files(
             file or a zip archive containing multiple files.
         """
         if multiple_files_zipped:
+            # Handle zip file case
             with zipfile.ZipFile(io.BytesIO(binary_file)) as zip_file:
-                for entry in zip_file.infolist():
-                    if not entry.is_dir():
-                        click.echo(zip_file.read(entry), nl=False)
+                for file_name in zip_file.namelist():
+                    with zip_file.open(file_name) as file_in_zip:
+                        sys.stdout.buffer.write(file_in_zip.read())
         else:
-            click.echo(binary_file, nl=False)
+            # Handle single file case
+            sys.stdout.buffer.write(binary_file)
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
@@ -269,7 +272,6 @@ def download_files(
                     "File {0} could not be written.".format(file_name),
                     msg_type="error",
                 )
-                download_failed = True
             except Exception as e:
                 logging.debug(traceback.format_exc())
                 logging.debug(str(e))
@@ -277,7 +279,6 @@ def download_files(
                     "File {0} could not be downloaded: {1}".format(file_name, e),
                     msg_type="error",
                 )
-                download_failed = True
         if download_failed:
             sys.exit(1)
 
@@ -311,8 +312,6 @@ def upload_files(  # noqa: C901
     from reana_client.api.client import get_workflow_specification, upload_to_server
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     if not filenames:
         try:
@@ -329,17 +328,6 @@ def upload_files(  # noqa: C901
 
         if reana_spec.get("inputs"):
             filenames = []
-
-            # collect all files in input.files
-            for f in reana_spec["inputs"].get("files") or []:
-                # check for directories in files
-                if os.path.isdir(f):
-                    display_message(
-                        f"Found directory in `inputs.files`: {f}",
-                        msg_type="error",
-                    )
-                    sys.exit(1)
-                filenames.append(os.path.join(os.getcwd(), f))
 
             # collect all files in input.directories
             files_from_directories = []
@@ -397,12 +385,6 @@ def upload_files(  # noqa: C901
 
     # collect and filter out all the unique filepaths
     filepaths = set()
-    for filepath in filenames:
-        if os.path.isfile(filepath):
-            filepaths.add(filepath)
-        else:
-            for root, _, files in os.walk(filepath):
-                filepaths.update([os.path.join(root, file) for file in files])
 
     upload_failed = False
     for filename in filepaths:
@@ -469,7 +451,7 @@ def delete_files(ctx, workflow, filenames, access_token):  # noqa: D301
                 response = delete_file(workflow, filename, access_token)
                 freed_space = 0
                 for file_ in response["deleted"]:
-                    freed_space += response["deleted"][file_]["size"]
+                    freed_space = response["deleted"][file_]["size"]
                     display_message(
                         f"File {file_} was successfully deleted.", msg_type="success"
                     )

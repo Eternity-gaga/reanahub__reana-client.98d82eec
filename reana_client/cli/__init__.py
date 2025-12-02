@@ -73,8 +73,7 @@ class ReanaCLI(click.Group):
                     item["rows"].append((command[0], command_help))
                 rows.append(item)
             for item in rows:
-                with formatter.section(item["group_help"]):
-                    formatter.write_dl(item["rows"])
+                pass
 
 
 @click.command(cls=ReanaCLI)
