@@ -1389,6 +1389,7 @@ def workflow_open_interactive_session(
             sys.exit(1)
     else:
         display_message("Cannot find workflow {}".format(workflow), msg_type="error")
+        return
 
 
 @interactive_group.command("close")
