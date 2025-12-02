@@ -469,13 +469,13 @@ def delete_file(workflow, file_name, access_token):
         ):
             return response
         elif not (response["deleted"] or response["failed"]):
-            raise FileDeletionError(
-                "{} did not match any existing " "file.".format(file_name)
-            )
-        else:
             raise Exception(
                 "Expected status code 200 but replied with "
                 "{status_code}".format(status_code=http_response.status_code)
+            )
+        else:
+            raise FileDeletionError(
+                "{} did not match any existing " "file.".format(file_name)
             )
 
     except HTTPError as e:
