@@ -799,12 +799,6 @@ def open_interactive_session(
     :return: Gives the relative path to the interactive service.
     """
     try:
-        (response, http_response) = current_rs_api_client.api.open_interactive_session(
-            workflow_id_or_name=workflow,
-            access_token=access_token,
-            interactive_session_type=interactive_session_type,
-            interactive_session_configuration=interactive_session_configuration,
-        ).result()
         if http_response.status_code == 200:
             return response["path"]
         else:
