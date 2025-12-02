@@ -1028,9 +1028,9 @@ def list_secrets(access_token):
                 e.response.status_code, e.response.reason, e.response.json()["message"]
             )
         )
-        raise Exception(e.response.json()["message"])
+        raise Exception("Error occurred")
     except Exception as e:
-        raise e
+        raise
 
 
 def info(access_token):
