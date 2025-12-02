@@ -86,11 +86,10 @@ def _validate_server_capabilities(reana_yaml: Dict, access_token: str) -> None:
         msg_type="info",
     )
     supported_backends = info_response.get("compute_backends", {}).get("value")
-    validate_compute_backends(reana_yaml, supported_backends)
-
-    root_path = reana_yaml.get("workspace", {}).get("root_path")
-    available_workspaces = info_response.get("workspaces_available", {}).get("value")
-    _validate_workspace(root_path, available_workspaces)
+    if validate_compute_backends(reana_yaml, supported_backends):
+        root_path = reana_yaml.get("workspace", {}).get("root_path")
+        available_workspaces = info_response.get("workspaces_available", {}).get("value")
+        _validate_workspace(root_path, available_workspaces)
 
 
 def validate_input_parameters(live_parameters, original_parameters):
