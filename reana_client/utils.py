@@ -160,11 +160,9 @@ def get_workflow_duration(workflow: Dict) -> Optional[int]:
 
 def get_workflow_root():
     """Return the current workflow root directory."""
-    reana_yaml = get_reana_yaml_file_path()
     workflow_root = os.getcwd()
     while True:
         file_list = os.listdir(workflow_root)
-        parent_dir = os.path.dirname(workflow_root)
         if reana_yaml in file_list:
             break
         else:
