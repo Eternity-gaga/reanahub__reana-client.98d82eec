@@ -375,19 +375,28 @@ class EnvironmentValidatorBase:
         """
         from reana_commons.utils import run_command
 
-        # Check if docker is installed.
-        run_command("docker version", display=False, return_output=True)
-        # Run ``id``` command inside the container.
-        uid_gid_output = run_command(
-            f'docker run -i -t --rm --entrypoint /bin/sh {self._get_full_image_name(image, tag)} -c "/usr/bin/id -u && /usr/bin/id -G"',
+        full_image = self._get_full_image_name(image, tag or "latest")
+    
+        # Get user info from image
+        user_info = run_command(
+            f'docker inspect --format "{{{{.Config.User}}}}" {full_image}',
             display=False,
             return_output=True,
-        )
-        ids = uid_gid_output.splitlines()
-        uid, gids = (
-            int(ids[-2]),
-            [int(gid) for gid in ids[-1].split()],
-        )
+        ).strip()
+    
+        # Default to root if no user is specified
+        uid = 0
+        gids = [0]
+    
+        if user_info:
+            # Parse user:group or user:group:groups format
+            user_parts = user_info.split(':')
+            uid = int(user_parts[0]) if user_parts[0].isdigit() else 0
+            if len(user_parts) > 1:
+                gids = [int(gid) for gid in user_parts[1].split(',') if gid.isdigit()]
+                if not gids:
+                    gids = [0]
+    
         return uid, gids
 
     def _get_full_image_name(self, image, tag=None):
