@@ -358,29 +358,6 @@ def workflow_create(ctx, file, name, skip_validation, access_token):  # noqa: D3
 
     specification_filename = click.format_filename(file)
 
-    try:
-        reana_specification = load_validate_reana_spec(
-            specification_filename,
-            access_token=access_token,
-            skip_validation=skip_validation,
-            server_capabilities=True,
-        )
-        logging.info("Connecting to {0}".format(get_api_url()))
-        response = create_workflow(reana_specification, name, access_token)
-        workflow_name = response["workflow_name"]
-
-        click.echo(click.style(workflow_name, fg="green"))
-        # check if command is called from wrapper command
-        if "invoked_by_subcommand" in ctx.parent.__dict__:
-            ctx.parent.workflow_name = workflow_name
-    except Exception as e:
-        logging.debug(traceback.format_exc())
-        logging.debug(str(e))
-        display_message(
-            "Cannot create workflow {}: \n{}".format(name, str(e)), msg_type="error"
-        )
-        sys.exit(1)
-
     # upload specification file by default
     ctx.invoke(
         upload_files,
