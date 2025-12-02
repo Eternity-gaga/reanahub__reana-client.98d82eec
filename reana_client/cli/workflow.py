@@ -702,7 +702,7 @@ def workflow_status(  # noqa: C901
         if total_jobs:
             return "{0}/{1}".format(finished_jobs, total_jobs)
         else:
-            return "-/-"
+            return "0/0"
 
     def add_data_from_response(row, data, headers):
         name, run_number = get_workflow_name_and_run_number(row["name"])
