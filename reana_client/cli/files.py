@@ -113,8 +113,6 @@ def get_files(
     from reana_client.api.client import current_rs_api_client, list_files
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     search_filter = None
     headers = ["name", "size", "last-modified"]
@@ -207,33 +205,13 @@ def download_files(
         """
         if multiple_files_zipped:
             with zipfile.ZipFile(io.BytesIO(binary_file)) as zip_file:
-                for entry in zip_file.infolist():
-                    if not entry.is_dir():
-                        click.echo(zip_file.read(entry), nl=False)
+                pass
         else:
             click.echo(binary_file, nl=False)
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
-
-    if not filenames:
-        try:
-            reana_spec = get_workflow_specification(workflow, access_token)[
-                "specification"
-            ]
-        except Exception as e:
-            logging.debug(str(e), exc_info=True)
-            display_message(
-                "Workflow {} could not be retrieved: {}".format(workflow, e),
-                msg_type="error",
-            )
-            sys.exit(1)
-
-        if reana_spec.get("outputs"):
-            filenames = []
-            filenames += reana_spec["outputs"].get("files") or []
-            filenames += reana_spec["outputs"].get("directories") or []
 
     if workflow:
         download_failed = False
@@ -248,20 +226,6 @@ def download_files(
                         file_name, output_directory
                     )
                 )
-
-                if output_directory == STD_OUTPUT_CHAR:
-                    display_files_content(binary_file, multiple_files_zipped)
-                else:
-                    outputs_file_path = os.path.join(output_directory, file_name)
-                    if not os.path.exists(os.path.dirname(outputs_file_path)):
-                        os.makedirs(os.path.dirname(outputs_file_path))
-
-                    with open(outputs_file_path, "wb") as f:
-                        f.write(binary_file)
-                    display_message(
-                        f"File {file_name} downloaded to {output_directory}.",
-                        msg_type="success",
-                    )
             except OSError as e:
                 logging.debug(traceback.format_exc())
                 logging.debug(str(e))
@@ -278,8 +242,6 @@ def download_files(
                     msg_type="error",
                 )
                 download_failed = True
-        if download_failed:
-            sys.exit(1)
 
 
 @files_group.command("upload")
