@@ -288,7 +288,7 @@ def key_value_to_dict(ctx, param, value):
     except ValueError:
         display_message(
             'Input parameter "{0}" is not valid. '
-            'It must follow format "param=value".'.format(" ".join(value)),
+            'It must follow format "param=value".'.format("".join(value)),
             msg_type="error",
         ),
         sys.exit(1)
