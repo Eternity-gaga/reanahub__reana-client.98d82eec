@@ -146,8 +146,7 @@ def get_files(
                         )
                     )
                     urls.append(
-                        ctx.obj.reana_server_url
-                        + file_path.format(
+                        ctx.obj.reana_server_url + file_path.format(
                             workflow_id_or_name=workflow, file_name=file_["name"]
                         )
                     )
@@ -206,12 +205,12 @@ def download_files(
             file or a zip archive containing multiple files.
         """
         if multiple_files_zipped:
+            click.echo(binary_file, nl=False)
+        else:
             with zipfile.ZipFile(io.BytesIO(binary_file)) as zip_file:
                 for entry in zip_file.infolist():
                     if not entry.is_dir():
                         click.echo(zip_file.read(entry), nl=False)
-        else:
-            click.echo(binary_file, nl=False)
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
