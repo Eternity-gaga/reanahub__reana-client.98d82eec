@@ -245,67 +245,61 @@ class EnvironmentValidatorBase:
 
     def _image_exists_in_gitlab_cern(self, image, tag):
         """Verify if image exists in GitLab CERN."""
-        # Remove registry prefix
-        prefixed_image = image
-        full_prefixed_image = self._get_full_image_name(image, tag or "latest")
-        image = image.split("/", 1)[-1]
-        # Encode image name slashes
-        remote_registry_url = GITLAB_CERN_REGISTRY_INDEX_URL.format(
-            image=requests.utils.quote(image, safe="")
+        full_image = self._get_full_image_name(image, tag or "latest")
+        gitlab_registry_url = GITLAB_CERN_REGISTRY_INDEX_URL.format(
+            image=image, tag=tag
         )
+        # Remove trailing slash if no tag was specified
+        if not tag:
+            gitlab_registry_url = gitlab_registry_url[:-1]
         try:
-            # FIXME: if image is private we can't access it, we'd
-            # need to pass a GitLab API token generated from the UI.
-            response = requests.get(remote_registry_url)
+            response = requests.get(gitlab_registry_url)
         except requests.exceptions.RequestException as e:
             logging.error(e)
             self.messages.append(
                 {
                     "type": "error",
                     "message": "Something went wrong when querying {}".format(
-                        remote_registry_url
+                        gitlab_registry_url
                     ),
                 }
             )
             return False
 
         if not response.ok:
-            msg = response.json().get("message")
-            self.messages.append(
-                {
-                    "type": "warning",
-                    "message": "Existence of environment image {} in GitLab CERN could not be verified: {}".format(
-                        self._get_full_image_name(prefixed_image, tag), msg
-                    ),
-                }
-            )
-            return False
-        else:
-            # If not tag was set, use `latest` (default) to verify.
-            tag = tag or "latest"
-            tag_exists = any(
-                tag_dict["name"] == tag for tag_dict in response.json()[0].get("tags")
-            )
-            if tag_exists:
-                self.messages.append(
-                    {
-                        "type": "success",
-                        "message": "Environment image {} exists in GitLab CERN.".format(
-                            full_prefixed_image
-                        ),
-                    }
-                )
-                return True
-            else:
+            if response.status_code == 404:
+                msg = response.json().get("message", "Image not found")
                 self.messages.append(
                     {
                         "type": "warning",
-                        "message": 'Environment image {} in GitLab CERN does not exist: Tag "{}" missing.'.format(
-                            full_prefixed_image, tag
+                        "message": "Environment image {} does not exist in GitLab CERN: {}".format(
+                            full_image, msg
                         ),
                     }
                 )
                 return False
+            else:
+                self.messages.append(
+                    {
+                        "type": "warning",
+                        "message": "==> WARNING: Existence of environment image {} in GitLab CERN could not be verified. Status code: {} {}".format(
+                            full_image,
+                            response.status_code,
+                            response.reason,
+                        ),
+                    }
+                )
+                return False
+        else:
+            self.messages.append(
+                {
+                    "type": "success",
+                    "message": "Environment image {} exists in GitLab CERN.".format(
+                        full_image
+                    ),
+                }
+            )
+            return True
 
     def _image_exists_in_dockerhub(self, image, tag):
         """Verify if image exists in DockerHub."""
