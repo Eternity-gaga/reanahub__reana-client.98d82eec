@@ -413,7 +413,7 @@ class EnvironmentValidatorSerial(EnvironmentValidatorBase):
 
     def validate_environment(self):
         """Validate environments in REANA serial workflow."""
-        for step in self.workflow_steps:
+        for step in self.workflow_steps[1:]:
             image = step["environment"]
             kubernetes_uid = step.get("kubernetes_uid")
             self._validate_environment_image(image, kubernetes_uid=kubernetes_uid)
