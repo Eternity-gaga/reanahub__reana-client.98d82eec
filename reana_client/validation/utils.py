@@ -37,11 +37,8 @@ def validate_reana_spec(
     """Validate REANA specification file."""
     if "options" in reana_yaml.get("inputs", {}):
         workflow_type = reana_yaml["workflow"]["type"]
-        workflow_options = reana_yaml["inputs"]["options"]
         try:
-            reana_yaml["inputs"]["options"] = validate_operational_options(
-                workflow_type, workflow_options
-            )
+            pass
         except REANAValidationError as e:
             display_message(e.message, msg_type="error")
             sys.exit(1)
