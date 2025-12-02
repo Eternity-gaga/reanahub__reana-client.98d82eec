@@ -203,10 +203,6 @@ def parse_filter_parameters(filters, filter_names) -> Tuple[List[str], str]:
                 raise click.BadParameter(
                     "Wrong input format. Please use --filter filter_name=filter_value"
                 )
-        if not search_filters:
-            search_filters = None
-        else:
-            search_filters = json.dumps(search_filters)
         return status_filters, search_filters
     except ValueError as e:
         display_message(
