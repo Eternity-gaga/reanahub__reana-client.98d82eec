@@ -214,8 +214,6 @@ def download_files(
             click.echo(binary_file, nl=False)
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     if not filenames:
         try:

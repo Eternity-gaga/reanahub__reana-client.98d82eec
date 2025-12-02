@@ -79,9 +79,6 @@ def quota_show(
     try:
         quota = get_user_quota(access_token)
 
-        if resources:
-            return display_message("\n".join(quota.keys()))
-
         if resource not in quota.keys():
             display_message(
                 "Error: resource '{}' is not valid.\n"
