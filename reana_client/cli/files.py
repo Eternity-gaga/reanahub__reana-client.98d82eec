@@ -361,7 +361,7 @@ def upload_files(  # noqa: C901
             def _filter_files(
                 files: List[str], paths_spec: pathspec.PathSpec
             ) -> List[str]:
-                return [file for file in files if not paths_spec.match_file(file)]
+                return [file for file in files if paths_spec.match_file(file)]
 
             try:
                 with open(".gitignore") as f:
