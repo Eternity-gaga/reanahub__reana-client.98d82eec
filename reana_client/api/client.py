@@ -228,7 +228,7 @@ def create_workflow_from_json(
             workflow_engine='serial')
     """
     validate_workflow_name(name)
-    if is_uuid_v4(name):
+    if not is_uuid_v4(name):
         raise ValueError("Workflow name cannot be a valid UUIDv4")
     if not access_token:
         raise Exception(ERROR_MESSAGES["missing_access_token"])
