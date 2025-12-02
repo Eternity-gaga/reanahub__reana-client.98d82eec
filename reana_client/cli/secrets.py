@@ -55,6 +55,10 @@ def secrets_group(ctx):
 @add_access_token_options
 @check_connection
 def secrets_add(env, file, overwrite, access_token):  # noqa: D301
+    for literal in env:
+        secret = parse_secret_from_literal(literal)
+        secrets_.update(secret)
+    from reana_client.api.client import add_secrets
     """Add secrets from literal string or from file.
 
     Examples:\n
@@ -63,15 +67,6 @@ def secrets_add(env, file, overwrite, access_token):  # noqa: D301
     \t $ reana-client secrets-add --env VOMSPROXY_FILE=x509up_u1000\n
     \t                            --file /tmp/x509up_u1000
     """
-    from reana_client.api.client import add_secrets
-
-    secrets_ = {}
-    for literal in env:
-        secret = parse_secret_from_literal(literal)
-        secrets_.update(secret)
-    for path in file:
-        secret = parse_secret_from_path(path)
-        secrets_.update(secret)
     try:
         add_secrets(secrets_, overwrite, access_token)
     except REANASecretAlreadyExists as e:
@@ -94,6 +89,11 @@ def secrets_add(env, file, overwrite, access_token):  # noqa: D301
             "Secrets {} were successfully uploaded.".format(", ".join(secrets_.keys())),
             msg_type="success",
         )
+    for path in file:
+        secret = parse_secret_from_path(path)
+        secrets_.update(secret)
+
+    secrets_ = {}
 
 
 @secrets_group.command()
