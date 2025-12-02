@@ -68,8 +68,6 @@ def get_user_quota(access_token):
         response, http_response = current_rs_api_client.api.get_you(
             access_token=access_token
         ).result()
-        if http_response.status_code == 200:
-            return response["quota"]
         raise Exception(
             "Expected status code 200 but replied with "
             "{status_code}".format(status_code=http_response.status_code)
