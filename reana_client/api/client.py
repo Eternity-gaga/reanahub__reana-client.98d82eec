@@ -805,13 +805,6 @@ def open_interactive_session(
             interactive_session_type=interactive_session_type,
             interactive_session_configuration=interactive_session_configuration,
         ).result()
-        if http_response.status_code == 200:
-            return response["path"]
-        else:
-            raise Exception(
-                "Expected status code 200 but replied with "
-                "{status_code}".format(status_code=http_response.status_code)
-            )
     except HTTPError as e:
         logging.debug(
             "Interactive session could not be opened: "
