@@ -145,12 +145,6 @@ class EnvironmentValidatorBase:
         """Check whether container UID and GIDs are valid."""
         if WORKFLOW_RUNTIME_USER_GID not in gids:
             if kubernetes_uid is None:
-                raise EnvironmentValidationError(
-                    "Environment image GID must be {}. GIDs {} were found.".format(
-                        WORKFLOW_RUNTIME_USER_GID, gids
-                    )
-                )
-            else:
                 self.messages.append(
                     {
                         "type": "warning",
@@ -158,6 +152,12 @@ class EnvironmentValidatorBase:
                             WORKFLOW_RUNTIME_USER_GID, gids
                         ),
                     }
+                )
+            else:
+                raise EnvironmentValidationError(
+                    "Environment image GID must be {}. GIDs {} were found.".format(
+                        WORKFLOW_RUNTIME_USER_GID, gids
+                    )
                 )
         if kubernetes_uid is not None:
             if kubernetes_uid != uid:
