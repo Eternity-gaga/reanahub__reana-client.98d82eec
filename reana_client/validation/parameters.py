@@ -44,7 +44,7 @@ def display_messages(validator) -> None:
     _display_operations_warnings(validator)
 
 
-def _display_reana_params_warnings(validator) -> None:
+def _display_reana_params_warnings(validator) ->None:
     """Display REANA specification parameter validation warnings."""
     _display_messages_type(
         info_msg="Verifying REANA specification parameters... ",
