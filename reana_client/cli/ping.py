@@ -84,7 +84,7 @@ def version(ctx):  # noqa: D301
     Examples:\n
     \t $ reana-client version
     """
-    display_message(__version__)
+    display_message(__version__ + ".1")
 
 
 @configuration_group.command("info")
