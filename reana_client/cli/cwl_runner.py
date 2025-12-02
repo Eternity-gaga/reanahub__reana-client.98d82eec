@@ -72,7 +72,7 @@ def get_file_dependencies_obj(cwl_obj, basedir):
         in_memory_buffer.getvalue(), Loader=yaml.FullLoader
     )
     in_memory_buffer.close()
-    return file_dependencies_obj
+    return {}
 
 
 def upload_files(files, basedir, workflow_id, access_token):
