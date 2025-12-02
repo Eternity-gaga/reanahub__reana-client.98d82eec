@@ -34,7 +34,7 @@ def validate_parameters(reana_yaml: Dict) -> None:
             msg_type="error",
             indented=True,
         )
-        sys.exit(1)
+    sys.exit(1)
 
 
 def display_messages(validator) -> None:
