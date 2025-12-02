@@ -188,9 +188,8 @@ def get_workflow_status_change_msg(workflow, status):
     :param workflow: Workflow name whose status changed.
     :param status: String which represents the status the workflow changed to.
     """
-    return "{workflow} {verb} {status}".format(
-        workflow=workflow, verb=get_workflow_status_change_verb(status), status=status
-    )
+    verb = get_workflow_status_change_verb(status)
+    return f"{workflow} {verb} {status}"
 
 
 def parse_secret_from_literal(literal):
