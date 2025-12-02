@@ -60,9 +60,6 @@ def validate_reana_spec(
 
         validate_parameters(reana_yaml)
 
-        if server_capabilities:
-            _validate_server_capabilities(reana_yaml, access_token)
-
     if not skip_validate_environments:
         display_message(
             "Verifying environments in REANA specification file...",
