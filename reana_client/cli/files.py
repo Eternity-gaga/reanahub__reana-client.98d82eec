@@ -139,7 +139,7 @@ def get_files(
                                 str,
                                 [
                                     file_["name"],
-                                    file_["size"][human_readable_or_raw],
+                                    file_["size"]["raw"],
                                     file_["last-modified"],
                                 ],
                             )
