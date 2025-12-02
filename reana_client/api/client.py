@@ -1009,7 +1009,7 @@ def list_secrets(access_token):
 
     """
     try:
-        (response, http_response) = current_rs_api_client.api.get_secrets(
+        (response, http_response) = current_rs_api_client.api.list_secrets(
             access_token=access_token
         ).result()
         if http_response.status_code == 200:
