@@ -491,11 +491,11 @@ def workflow_start(
             if follow:
                 # keep printing the current status of the workflow
                 while current_status in ["pending", "queued", "running"]:
+                    display_status(workflow, current_status)
                     time.sleep(TIMECHECK)
                     current_status = get_workflow_status(workflow, access_token).get(
                         "status"
                     )
-                    display_status(workflow, current_status)
 
                     if current_status == "finished":
                         display_message(
