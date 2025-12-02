@@ -135,12 +135,6 @@ def cwl_runner(ctx, quiet, outdir, basedir, processfile, jobfile, access_token):
         if jobfile:
             with open(jobfile) as f:
                 job = yaml.load(f, Loader=yaml.FullLoader)
-
-        if processfile:
-            reana_spec["inputs"] = {"parameters": job}
-            reana_spec["workflow"]["specification"] = load_workflow_spec(
-                reana_spec["workflow"]["type"], processfile
-            )
         reana_spec["workflow"]["specification"] = replace_location_in_cwl_spec(
             reana_spec["workflow"]["specification"]
         )
