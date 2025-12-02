@@ -1256,8 +1256,6 @@ def workflow_diff(
     from reana_client.api.client import diff_workflows
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     def print_color_diff(lines):
         for line in lines:
@@ -1287,13 +1285,6 @@ def workflow_diff(
             # Rename section workflow -> specification
             if "workflow" in nonempty_sections:
                 nonempty_sections["specification"] = nonempty_sections.pop("workflow")
-            for section, content in nonempty_sections.items():
-                click.secho(
-                    "{} Differences in workflow {}".format(leading_mark, section),
-                    bold=True,
-                    fg="yellow",
-                )
-                print_color_diff(content)
         display_message("")  # Leave 1 line for separation
         workspace_diff = json.loads(response.get("workspace_listing"))
         if workspace_diff:
