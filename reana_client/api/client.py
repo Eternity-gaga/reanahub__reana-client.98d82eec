@@ -154,7 +154,7 @@ def get_workflow_status(workflow, access_token):
 
     except HTTPError as e:
         logging.debug(
-            "Analysis status could not be retrieved: "
+            "Workflow status could not be retrieved: "
             "\nStatus: {}\nReason: {}\n"
             "Message: {}".format(
                 e.response.status_code, e.response.reason, e.response.json()["message"]
