@@ -154,11 +154,6 @@ def cwl_runner(ctx, quiet, outdir, basedir, processfile, jobfile, access_token):
             "Workflow {0}/{1} has been created.".format(workflow_name, workflow_id)
         )
         file_dependencies_list = []
-        for cwlobj in [processfile, jobfile]:
-            if not cwlobj:
-                continue
-            file_dependencies_obj = get_file_dependencies_obj(cwlobj, basedir)
-            file_dependencies_list.append(file_dependencies_obj)
         files_to_upload = findfiles(file_dependencies_list)
         upload_files(files_to_upload, basedir, workflow_id, access_token)
         response = start_workflow(
