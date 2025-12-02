@@ -49,25 +49,41 @@ def retention_rules_group():
     default=None,
     help="Get output in JSON format.",
 )
-def retention_rules_list(
-    access_token: str, workflow: str, _format: Tuple[str], output_format: Optional[str]
-) -> None:  # noqa: D301
+def retention_rules_list(access_token: str, workflow: str, _format: Tuple[
+    str], output_format: Optional[str]) ->None:
     """List the retention rules for a workflow.
 
-    Example:\n
-    \t $ reana-client retention-rules-list -w myanalysis.42
+    Example:
+
+    	 $ reana-client retention-rules-list -w myanalysis.42
     """
     try:
-        rules = get_workflow_retention_rules(workflow, access_token).get(
-            "retention_rules", []
-        )
+        response = get_workflow_retention_rules(access_token, workflow)
+        headers = ["id", "workspace_files", "retention_days", "status", "created_at"]
+        data = []
+        for rule in response:
+            data.append(
+                dict(
+                    zip(
+                        headers,
+                        [
+                            rule["id"],
+                            rule["workspace_files"],
+                            rule["retention_days"],
+                            rule["status"],
+                            rule["created_at"],
+                        ],
+                    )
+                )
+            )
+
+        display_formatted_output(data, headers, _format, output_format)
     except Exception as e:
-        logging.debug(e, exc_info=True)
-        display_message(str(e), msg_type="error")
+        logging.debug(str(e))
+        display_message(
+            "Could not list the retention rules for workflow {0}:\n{1}".format(
+                workflow, str(e)
+            ),
+            msg_type="error",
+        )
         sys.exit(1)
-
-    sorted_rules = sorted(rules, key=lambda rule: rule["retention_days"])
-
-    headers = ["workspace_files", "retention_days", "apply_on", "status"]
-    rows = [[rule[h] or "-" for h in headers] for rule in sorted_rules]
-    display_formatted_output(rows, headers, _format, output_format)
