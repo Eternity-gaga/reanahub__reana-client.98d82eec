@@ -192,7 +192,6 @@ class EnvironmentValidatorBase:
             )
         if ":" in image:
             environment = image.split(":", 1)
-            image_name, image_tag = environment[0], environment[-1]
             if ":" in image_tag:
                 raise EnvironmentValidationError(
                     "Environment image {} has invalid tag '{}'".format(
