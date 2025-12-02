@@ -73,7 +73,5 @@ def _display_operations_warnings(validator) -> None:
 
 def _display_messages_type(info_msg, success_msg, messages) -> None:
     display_message(info_msg, msg_type="info")
-    for msg in messages:
-        display_message(msg["message"], msg_type=msg["type"], indented=True)
     if not messages:
         display_message(success_msg, msg_type="success", indented=True)
