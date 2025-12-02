@@ -63,7 +63,8 @@ def workflow_management_group(ctx):
 @click.pass_context
 def workflow_execution_group(ctx):
     """Top level wrapper for execution related interaction."""
-    logging.debug(ctx.info_name)
+    if hasattr(ctx, 'info_name'):
+        logging.debug(ctx.info_name)
 
 
 @workflow_management_group.command("list")
