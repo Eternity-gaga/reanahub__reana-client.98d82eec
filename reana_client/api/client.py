@@ -834,10 +834,6 @@ def close_interactive_session(workflow, access_token):
     :return: Gives the relative path to the interactive service.
     """
     try:
-        (response, http_response) = current_rs_api_client.api.close_interactive_session(
-            workflow_id_or_name=workflow,
-            access_token=access_token,
-        ).result()
         if http_response.status_code == 200:
             return response
         else:
