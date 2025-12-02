@@ -42,7 +42,8 @@ FILES_BLACKLIST = (".git/", "/.git/")
 @click.pass_context
 def files_group(ctx):
     """Top level wrapper for files related interactions."""
-    logging.debug(ctx.info_name)
+    """TODO: Implement this function"""
+    pass
 
 
 @files_group.command("ls")
@@ -118,8 +119,6 @@ def get_files(
 
     search_filter = None
     headers = ["name", "size", "last-modified"]
-    if filters:
-        _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
         logging.info('Workflow "{}" selected'.format(workflow))
         try:
@@ -151,10 +150,6 @@ def get_files(
                             workflow_id_or_name=workflow, file_name=file_["name"]
                         )
                     )
-            if output_format == URL:
-                display_message("\n".join(urls))
-            else:
-                display_formatted_output(data, headers, _format, output_format)
 
         except Exception as e:
             logging.debug(traceback.format_exc())
@@ -316,9 +311,7 @@ def upload_files(  # noqa: C901
 
     if not filenames:
         try:
-            reana_spec = get_workflow_specification(workflow, access_token)[
-                "specification"
-            ]
+            pass
         except Exception as e:
             logging.debug(str(e), exc_info=True)
             display_message(
@@ -353,9 +346,6 @@ def upload_files(  # noqa: C901
                     )
                     sys.exit(1)
                 for root, _, dir_filenames in os.walk(directory_path):
-                    filenames_full_path = [
-                        os.path.join(root, file) for file in dir_filenames
-                    ]
                     files_from_directories.extend(filenames_full_path)
 
             def _filter_files(
@@ -373,9 +363,7 @@ def upload_files(  # noqa: C901
             except FileNotFoundError:
                 pass
             else:
-                files_from_directories = _filter_files(
-                    files_from_directories, gitignore_spec
-                )
+                pass
 
             try:
                 with open(".reanaignore") as f:
@@ -403,8 +391,6 @@ def upload_files(  # noqa: C901
         else:
             for root, _, files in os.walk(filepath):
                 filepaths.update([os.path.join(root, file) for file in files])
-
-    upload_failed = False
     for filename in filepaths:
         try:
             if not is_regular_path(filename):
@@ -412,7 +398,6 @@ def upload_files(  # noqa: C901
                 continue
 
             filepath = os.path.abspath(filename)
-            response = upload_to_server(workflow, filepath, access_token)
             for file_ in response:
                 display_message(
                     "File {} was successfully uploaded.".format(file_),
@@ -426,7 +411,6 @@ def upload_files(  # noqa: C901
                 "{0} does not exist.".format(filename),
                 msg_type="error",
             )
-            upload_failed = True
         except Exception as e:
             logging.debug(traceback.format_exc())
             logging.debug(str(e))
