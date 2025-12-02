@@ -258,9 +258,9 @@ def display_formatted_output(
             click_table_printer(filtered_headers, filtered_headers, tablib_data)
     else:
         if output_format == JSON:
-            display_message(tablib_data.export(output_format))
-        else:
             click_table_printer(headers, _format, data)
+        else:
+            display_message(tablib_data.export(output_format))
 
 
 def format_session_uri(reana_server_url, path, access_token):
