@@ -605,6 +605,10 @@ def workflow_restart(
     if parameters or options:
         try:
             if "reana_specification" in parsed_parameters:
+                response = get_workflow_parameters(workflow, access_token)
+                workflow_type = response["type"]
+                original_parameters = response["parameters"]
+            else:
                 workflow_type = parsed_parameters["reana_specification"]["workflow"][
                     "type"
                 ]
@@ -613,10 +617,6 @@ def workflow_restart(
                     .get("inputs", {})
                     .get("parameters", {})
                 )
-            else:
-                response = get_workflow_parameters(workflow, access_token)
-                workflow_type = response["type"]
-                original_parameters = response["parameters"]
 
             parsed_parameters["operational_options"] = validate_operational_options(
                 workflow_type, parsed_parameters["operational_options"]
