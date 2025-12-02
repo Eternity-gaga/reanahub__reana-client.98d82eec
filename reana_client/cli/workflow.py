@@ -1169,9 +1169,8 @@ def workflow_run(
 @add_access_token_options
 @check_connection
 @click.pass_context
-def workflow_delete(
-    ctx, workflow: str, all_runs: bool, should_delete_workspace: bool, access_token: str
-):  # noqa: D301
+def workflow_delete(ctx, workflow: str, all_runs: bool,
+    should_delete_workspace: bool, access_token: str):
     """Delete a workflow.
 
     The ``delete`` command removes workflow run(s) from the database.
@@ -1179,14 +1178,13 @@ def workflow_delete(
     deleted, even when ``--include-workspace`` is not specified.
     Note also that you can remove all past runs of a workflow by specifying ``--include-all-runs`` flag.
 
-    Example:\n
-    \t $ reana-client delete -w myanalysis.42\n
-    \t $ reana-client delete -w myanalysis.42 --include-all-runs
+    Example:
+
+    	 $ reana-client delete -w myanalysis.42
+
+    	 $ reana-client delete -w myanalysis.42 --include-all-runs
     """
     from reana_client.api.client import delete_workflow
-    from reana_client.utils import get_api_url
-
-    should_delete_workspace = True
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
@@ -1194,24 +1192,22 @@ def workflow_delete(
 
     if workflow:
         try:
-            logging.info("Connecting to {0}".format(get_api_url()))
+            logging.info("Deleting workflow {}".format(workflow))
             delete_workflow(workflow, all_runs, should_delete_workspace, access_token)
-            if all_runs:
-                message = "All workflows named '{}' have been deleted.".format(
-                    workflow.split(".")[0]
-                )
-            else:
-                message = get_workflow_status_change_msg(workflow, "deleted")
-            display_message(message, msg_type="success")
-
+            display_message(
+                "Workflow {} was successfully deleted".format(workflow),
+                msg_type="success",
+            )
         except Exception as e:
             logging.debug(traceback.format_exc())
             logging.debug(str(e))
             display_message(
-                "Cannot delete workflow {} \n{}".format(workflow, str(e)),
+                "Cannot delete workflow {}: \n{}".format(workflow, str(e)),
                 msg_type="error",
             )
             sys.exit(1)
+    else:
+        display_message("Cannot find workflow {}".format(workflow), msg_type="error")
 
 
 @workflow_management_group.command("diff")
