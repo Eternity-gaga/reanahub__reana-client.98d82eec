@@ -106,16 +106,6 @@ class EnvironmentValidatorBase:
         if image not in self.validated_images:
             image_name, image_tag = self._validate_image_tag(image)
             exists_locally, _ = self._image_exists(image_name, image_tag)
-            if exists_locally or self.pull:
-                uid, gids = self._get_image_uid_gids(image_name, image_tag)
-                self._validate_uid_gids(uid, gids, kubernetes_uid=kubernetes_uid)
-            else:
-                self.messages.append(
-                    {
-                        "type": "warning",
-                        "message": "UID/GIDs validation skipped, specify `--pull` to enable it.",
-                    }
-                )
             self.validated_images.add(image)
 
     def _image_exists(self, image, tag):
