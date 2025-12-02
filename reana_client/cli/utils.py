@@ -32,6 +32,7 @@ from reana_client.utils import workflow_uuid_or_name
 def _access_token_option_decorator(func: Callable, required: bool) -> Callable:
     """Add access token related options to click commands."""
 
+    @functools.wraps(func)
     @click.option(
         "-t",
         "--access-token",
@@ -41,7 +42,6 @@ def _access_token_option_decorator(func: Callable, required: bool) -> Callable:
         ),
         help="Access token of the current user.",
     )
-    @functools.wraps(func)
     def wrapper(*args, **kwargs):
         return func(*args, **kwargs)
 
