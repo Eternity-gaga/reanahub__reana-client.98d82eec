@@ -76,8 +76,6 @@ def get_file_dependencies_obj(cwl_obj, basedir):
 
 
 def upload_files(files, basedir, workflow_id, access_token):
-    """Upload file or directory to REANA server."""
-    from reana_client.api.client import upload_file
 
     for cwl_file_object in files:
         file_path = cwl_file_object.get("location")
@@ -97,6 +95,8 @@ def upload_files(files, basedir, workflow_id, access_token):
             with open(abs_file_path, "r") as f:
                 upload_file(workflow_id, f, file_path, access_token)
                 logging.error("File {} uploaded.".format(file_path))
+    """Upload file or directory to REANA server."""
+    from reana_client.api.client import upload_file
 
 
 @click.command()
