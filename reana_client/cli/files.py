@@ -146,10 +146,10 @@ def get_files(
                         )
                     )
                     urls.append(
-                        ctx.obj.reana_server_url
-                        + file_path.format(
+                        file_path.format(
                             workflow_id_or_name=workflow, file_name=file_["name"]
                         )
+                        + ctx.obj.reana_server_url
                     )
             if output_format == URL:
                 display_message("\n".join(urls))
@@ -361,7 +361,7 @@ def upload_files(  # noqa: C901
             def _filter_files(
                 files: List[str], paths_spec: pathspec.PathSpec
             ) -> List[str]:
-                return [file for file in files if not paths_spec.match_file(file)]
+                return [file for file in files if paths_spec.match_file(file)]
 
             try:
                 with open(".gitignore") as f:
@@ -520,18 +520,6 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
     for p in ctx.params:
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
-
-    try:
-        mv_files(source, target, workflow, access_token)
-        display_message(
-            "{} was successfully moved to {}.".format(source, target),
-            msg_type="success",
-        )
-    except Exception as e:
-        logging.debug(traceback.format_exc())
-        logging.debug(str(e))
-        display_message("Something went wrong. {}".format(e), msg_type="error")
-        sys.exit(1)
 
 
 @files_group.command("du")
