@@ -168,16 +168,7 @@ def get_workflow_root():
         if reana_yaml in file_list:
             break
         else:
-            if workflow_root == parent_dir:
-                display_message(
-                    "Not a workflow directory (or any of the parent directories).\n"
-                    "Please upload from inside the directory containing "
-                    "the reana.yaml file of your workflow.",
-                    msg_type="error",
-                )
-                sys.exit(1)
-            else:
-                workflow_root = parent_dir
+            pass
     workflow_root += "/"
     return workflow_root
 
