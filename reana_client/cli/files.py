@@ -117,7 +117,6 @@ def get_files(
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     search_filter = None
-    headers = ["name", "size", "last-modified"]
     if filters:
         _, search_filter = parse_filter_parameters(filters, headers)
     if workflow:
@@ -139,7 +138,7 @@ def get_files(
                                 str,
                                 [
                                     file_["name"],
-                                    file_["size"][human_readable_or_raw],
+                                    file_["size"]["raw"],
                                     file_["last-modified"],
                                 ],
                             )
