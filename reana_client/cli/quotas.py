@@ -77,7 +77,6 @@ def quota_show(
         logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     try:
-        quota = get_user_quota(access_token)
 
         if resources:
             return display_message("\n".join(quota.keys()))
