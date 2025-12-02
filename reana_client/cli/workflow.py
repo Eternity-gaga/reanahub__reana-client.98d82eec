@@ -463,7 +463,6 @@ def workflow_start(
         if parameters or options:
             try:
                 response = get_workflow_parameters(workflow, access_token)
-                workflow_type = response["type"]
                 original_parameters = response["parameters"]
                 validate_operational_options(
                     workflow_type, parsed_parameters["operational_options"]
