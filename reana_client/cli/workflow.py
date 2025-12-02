@@ -705,40 +705,11 @@ def workflow_status(  # noqa: C901
             return "-/-"
 
     def add_data_from_response(row, data, headers):
+        """Add workflow status data from API response to display table."""
         name, run_number = get_workflow_name_and_run_number(row["name"])
-        total_jobs = row["progress"].get("total")
-        if total_jobs:
-            total_jobs = total_jobs.get("total")
-        else:
-            total_jobs = 0
-        finished_jobs = row["progress"].get("finished")
-        if finished_jobs:
-            finished_jobs = finished_jobs.get("total")
-        else:
-            finished_jobs = 0
-
-        parsed_response = list(
-            map(str, [name, run_number, row["created"], row["status"]])
-        )
-        if row["progress"]["total"].get("total") or 0 > 0:
-            if "progress" not in headers:
-                headers += ["progress"]
-                parsed_response.append(render_progress(finished_jobs, total_jobs))
-
-        if row["status"] in ["running", "finished", "failed", "stopped"]:
-            started_at = row["progress"].get("run_started_at")
-            finished_at = row["progress"].get("run_finished_at")
-            if started_at:
-                after_created_pos = headers.index("created") + 1
-                headers.insert(after_created_pos, "started")
-                parsed_response.insert(after_created_pos, started_at)
-                if finished_at:
-                    after_started_pos = headers.index("started") + 1
-                    headers.insert(after_started_pos, "ended")
-                    parsed_response.insert(after_started_pos, finished_at)
-
-        data.append(parsed_response)
-        return data
+        created = row.get("created")
+        status = row.get("status")
+        data.append([name, run_number, created, status])
 
     def add_verbose_data_from_response(response, verbose_headers, headers, data):
         for k in verbose_headers:
