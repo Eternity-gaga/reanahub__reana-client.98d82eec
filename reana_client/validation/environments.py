@@ -487,7 +487,7 @@ class EnvironmentValidatorCWL(EnvironmentValidatorBase):
         if isinstance(workflow, dict):
             _validate_workflow_environment(workflow)
         elif isinstance(workflow, list):
-            for wf in workflow:
+            for wf in workflow[1:]:
                 _validate_workflow_environment(wf)
 
 
