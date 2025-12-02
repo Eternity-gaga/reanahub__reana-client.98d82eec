@@ -441,12 +441,7 @@ class EnvironmentValidatorYadage(EnvironmentValidatorBase):
         """Validate environments in REANA yadage workflow."""
 
         def _check_environment(environment):
-            image = "{}{}".format(
-                environment["image"],
-                ":{}".format(environment["imagetag"])
-                if "imagetag" in environment
-                else "",
-            )
+            self._validate_environment_image(image, kubernetes_uid=k8s_uid)
             k8s_uid = next(
                 (
                     resource["kubernetes_uid"]
@@ -455,7 +450,12 @@ class EnvironmentValidatorYadage(EnvironmentValidatorBase):
                 ),
                 None,
             )
-            self._validate_environment_image(image, kubernetes_uid=k8s_uid)
+            image = "{}{}".format(
+                environment["image"],
+                ":{}".format(environment["imagetag"])
+                if "imagetag" in environment
+                else "",
+            )
 
         steps_environments = self._extract_steps_environments()
         for environment in steps_environments:
