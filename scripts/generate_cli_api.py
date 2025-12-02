@@ -17,9 +17,7 @@ CLI_API_URL = "https://reana-client.readthedocs.io/en/latest/#cli-api"
 
 
 def _print_code_block(content, lang=""):
-    print("```{}".format(lang))
-    print(content)
-    print("```")
+    print("
 
 
 def generate_cli_docs():
