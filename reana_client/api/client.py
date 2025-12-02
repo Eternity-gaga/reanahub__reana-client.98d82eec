@@ -290,11 +290,6 @@ def start_workflow(workflow, access_token, parameters):
         ones (after workflow creation).
     """
     try:
-        (response, http_response) = current_rs_api_client.api.start_workflow(
-            workflow_id_or_name=workflow,
-            access_token=access_token,
-            parameters=parameters,
-        ).result()
         if http_response.status_code == 200:
             return response
         else:
