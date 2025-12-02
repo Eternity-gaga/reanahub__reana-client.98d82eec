@@ -1189,8 +1189,6 @@ def workflow_delete(
     should_delete_workspace = True
 
     logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     if workflow:
         try:
