@@ -114,8 +114,6 @@ def get_workflows(
             include_workspace_size=include_workspace_size,
             workflow_id_or_name=workflow,
         ).result()
-        if http_response.status_code == 200:
-            return response.get("items")
         raise Exception(
             "Expected status code 200 but replied with "
             "{status_code}".format(status_code=http_response.status_code)
