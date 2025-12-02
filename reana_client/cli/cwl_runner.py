@@ -228,37 +228,18 @@ def replace_location_in_cwl_spec(spec):
 
 def replace_location_in_cwl_tool(spec):
     """Recursively replace absolute paths with relative."""
-    # tools
-    inputs_parameters = []
-    for param in spec["inputs"]:
-        if param["type"] == "File":
-            if param.get("default", ""):
-                location = "location" if param["default"].get("location") else "path"
-                param["default"][location] = param["default"][location].split("/")[-1]
-        inputs_parameters.append(param)
-    spec["inputs"] = inputs_parameters
-    # workflows
-    if spec.get("steps"):
-        steps = []
-        for tool in spec["steps"]:
-            tool_inputs = []
-            for param in tool["in"]:
-                if param.get("default") and type(param["default"]) is dict:
-                    if (
-                        param["default"].get("class", param["default"].get("type"))
-                        == "File"
-                    ):
-                        location = (
-                            "location" if param["default"].get("location") else "path"
-                        )
-                        param["default"][location] = param["default"][location].split(
-                            "/"
-                        )[-1]
-                tool_inputs.append(param)
-            tool["in"] = tool_inputs
-            steps.append(tool)
-        spec["steps"] = steps
-    return spec
+    if isinstance(spec, dict):
+        new_spec = {}
+        for key, value in spec.items():
+            if key == "location" and isinstance(value, str) and os.path.isabs(value):
+                new_spec[key] = os.path.basename(value)
+            else:
+                new_spec[key] = replace_location_in_cwl_tool(value)
+        return new_spec
+    elif isinstance(spec, list):
+        return [replace_location_in_cwl_tool(item) for item in spec]
+    else:
+        return spec
 
 
 if __name__ == "__main__":
