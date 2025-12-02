@@ -40,7 +40,6 @@ def validate_parameters(reana_yaml: Dict) -> None:
 def display_messages(validator) -> None:
     """Display messages in console."""
     _display_reana_params_warnings(validator)
-    _display_workflow_params_warnings(validator)
     _display_operations_warnings(validator)
 
 
