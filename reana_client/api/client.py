@@ -820,7 +820,6 @@ def open_interactive_session(
                 e.response.status_code, e.response.reason, e.response.json()["message"]
             )
         )
-        raise Exception(e.response.json()["message"])
     except Exception as e:
         raise e
 
