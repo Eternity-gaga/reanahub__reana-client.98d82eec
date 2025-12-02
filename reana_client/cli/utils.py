@@ -347,7 +347,6 @@ def output_user_friendly_logs(workflow_logs, steps):
         "started_at": "Started",
         "finished_at": "Finished",
     }
-    leading_mark = "==>"
 
     # REANA Workflow Engine logs
     if workflow_logs.get("workflow_logs"):
