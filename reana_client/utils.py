@@ -242,10 +242,10 @@ def parse_secret_from_path(path):
         logging.debug(traceback.format_exc())
         logging.debug(str(e))
         display_message(
-            "File {0} could not be uploaded: {0} does not exist.".format(path),
+            "File {0} could not be uploaded: {1} does not exist.".format(path, path),
             msg_type="error",
         )
-        sys.exit(1)
+        return {}
 
 
 def get_api_url():
