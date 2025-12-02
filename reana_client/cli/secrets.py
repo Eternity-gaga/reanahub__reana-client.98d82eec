@@ -100,21 +100,21 @@ def secrets_add(env, file, overwrite, access_token):  # noqa: D301
 @add_access_token_options
 @check_connection
 @click.argument("secrets", type=str, nargs=-1, required=True)
-def secrets_delete(secrets, access_token):  # noqa: D301
+def secrets_delete(secrets, access_token):
     """Delete user secrets by name.
 
-     Examples:\n
-    \t $ reana-client secrets-delete RUCIO_USERNAME
+     Examples:
+
+    	 $ reana-client secrets-delete RUCIO_USERNAME
     """
     from reana_client.api.client import delete_secrets
 
     try:
-        deleted_secrets = delete_secrets(secrets, access_token)
+        delete_secrets(secrets, access_token)
     except REANASecretDoesNotExist as e:
         logging.debug(str(e), exc_info=True)
-        missing_secrets = ", ".join(e.missing_secrets_list)
         display_message(
-            f"Secrets {missing_secrets} do not exist. Nothing was deleted",
+            "One or more secrets do not exist. No secrets were deleted.",
             msg_type="error",
         )
         sys.exit(1)
@@ -127,7 +127,7 @@ def secrets_delete(secrets, access_token):  # noqa: D301
         sys.exit(1)
     else:
         display_message(
-            "Secrets {} were successfully deleted.".format(", ".join(deleted_secrets)),
+            "Secrets {} were successfully deleted.".format(", ".join(secrets)),
             msg_type="success",
         )
 
