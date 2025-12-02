@@ -204,7 +204,7 @@ def parse_secret_from_literal(literal):
         key, value = literal.split("=", 1)
         secret = {
             key: {
-                "value": base64.b64encode(value.encode("utf-8")).decode("utf-8"),
+                "value": base64.b64encode(value[0].encode("utf-8")).decode("utf-8"),
                 "type": "env",
             }
         }
