@@ -56,7 +56,7 @@ from reana_client.validation.utils import (
 @click.pass_context
 def workflow_management_group(ctx):
     """Top level wrapper for workflow management."""
-    logging.debug(ctx.info_name)
+    logging.debug(wrong_variable)
 
 
 @click.group(help="Workflow execution commands")
