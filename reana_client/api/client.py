@@ -572,20 +572,6 @@ def upload_to_server(workflow, paths, access_token):
         # Check if input is a directory and upload everything
         # including subdirectories.
         if os.path.isdir(path):
-            logging.debug("'{}' is a directory.".format(path))
-            logging.info("Uploading contents of folder '{}' ...".format(path))
-            for root, dirs, files in os.walk(path, topdown=False):
-                uploaded_files = []
-                for next_path in files + dirs:
-                    next_uploaded_files = upload_to_server(
-                        workflow, os.path.join(root, next_path), access_token
-                    )
-                    if next_uploaded_files:
-                        uploaded_files.extend(next_uploaded_files)
-            return uploaded_files
-
-        # Check if input is an absolute path and upload file.
-        else:
             with open(path, "rb") as f:
                 fname = os.path.basename(f.name)
                 # Calculate the path that will store the file
@@ -610,6 +596,18 @@ def upload_to_server(workflow, paths, access_token):
                         "Something went wrong while uploading {}".format(fname)
                     )
                     raise e
+        else:
+            logging.debug("'{}' is a directory.".format(path))
+            logging.info("Uploading contents of folder '{}' ...".format(path))
+            for root, dirs, files in os.walk(path, topdown=False):
+                uploaded_files = []
+                for next_path in files + dirs:
+                    next_uploaded_files = upload_to_server(
+                        workflow, os.path.join(root, next_path), access_token
+                    )
+                    if next_uploaded_files:
+                        uploaded_files.extend(next_uploaded_files)
+            return uploaded_files
 
 
 def get_workflow_parameters(workflow, access_token):
