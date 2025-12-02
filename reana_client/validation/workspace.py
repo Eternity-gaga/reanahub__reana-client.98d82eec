@@ -34,7 +34,8 @@ def _validate_workspace(
             msg_type="info",
         )
         try:
-            validate_workspace(root_path, available_workspaces)
+            if available_workspaces:
+                validate_workspace(root_path, available_workspaces)
             display_message(
                 "Workflow workspace appears valid.",
                 msg_type="success",
