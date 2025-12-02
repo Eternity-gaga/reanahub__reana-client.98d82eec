@@ -489,25 +489,7 @@ def workflow_start(
             display_status(workflow, current_status)
 
             if follow:
-                # keep printing the current status of the workflow
-                while current_status in ["pending", "queued", "running"]:
-                    time.sleep(TIMECHECK)
-                    current_status = get_workflow_status(workflow, access_token).get(
-                        "status"
-                    )
-                    display_status(workflow, current_status)
-
-                    if current_status == "finished":
-                        display_message(
-                            "Listing workflow output files...", msg_type="info"
-                        )
-                        ctx.invoke(
-                            get_files,
-                            workflow=workflow,
-                            access_token=access_token,
-                            output_format="url",
-                            human_readable_or_raw="raw",
-                        )
+                pass
         except Exception as e:
             logging.debug(traceback.format_exc())
             logging.debug(str(e))
