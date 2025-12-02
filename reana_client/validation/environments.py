@@ -310,63 +310,57 @@ class EnvironmentValidatorBase:
     def _image_exists_in_dockerhub(self, image, tag):
         """Verify if image exists in DockerHub."""
         full_image = self._get_full_image_name(image, tag or "latest")
-        # Some images like `python:2.7-slim` require to specify `library`
-        # as a repository in order to work with DockerHub API v2
-        repository = "" if "/" in image else "library/"
-        docker_registry_url = DOCKER_REGISTRY_INDEX_URL.format(
-            repository=repository, image=image, tag=tag
+        # Split image into namespace and repository
+        parts = image.split("/", 1)
+        if len(parts) == 1:
+            # Official image (no namespace)
+            namespace = "library"
+            repository = parts[0]
+        else:
+            namespace, repository = parts
+    
+        remote_registry_url = DOCKER_REGISTRY_INDEX_URL.format(
+            namespace=namespace,
+            repository=repository,
+            tag=tag or "latest"
         )
-        # Remove traling slash if no tag was specified
-        if not tag:
-            docker_registry_url = docker_registry_url[:-1]
+    
         try:
-            response = requests.get(docker_registry_url)
+            response = requests.get(remote_registry_url)
         except requests.exceptions.RequestException as e:
             logging.error(e)
-            self.messages.append(
-                {
-                    "type": "error",
-                    "message": "Something went wrong when querying {}".format(
-                        docker_registry_url
-                    ),
-                }
-            )
+            self.messages.append({
+                "type": "error",
+                "message": "Something went wrong when querying DockerHub for {}".format(
+                    full_image
+                )
+            })
             return False
 
-        if not response.ok:
-            if response.status_code == 404:
-                msg = response.json().get("message")
-                self.messages.append(
-                    {
-                        "type": "warning",
-                        "message": "Environment image {} does not exist in Docker Hub: {}".format(
-                            full_image, msg
-                        ),
-                    }
+        if response.status_code == 200:
+            self.messages.append({
+                "type": "success",
+                "message": "Environment image {} exists in DockerHub.".format(
+                    full_image
                 )
-                return False
-            else:
-                self.messages.append(
-                    {
-                        "type": "warning",
-                        "message": "==> WARNING: Existence of environment image {} in Docker Hub could not be verified. Status code: {} {}".format(
-                            full_image,
-                            response.status_code,
-                            response.reason,
-                        ),
-                    }
-                )
-                return False
-        else:
-            self.messages.append(
-                {
-                    "type": "success",
-                    "message": "Environment image {} exists in Docker Hub.".format(
-                        full_image
-                    ),
-                }
-            )
+            })
             return True
+        elif response.status_code == 404:
+            self.messages.append({
+                "type": "warning",
+                "message": "Environment image {} does not exist in DockerHub.".format(
+                    full_image
+                )
+            })
+            return False
+        else:
+            self.messages.append({
+                "type": "warning",
+                "message": "Could not verify existence of environment image {} in DockerHub: {}".format(
+                    full_image, response.text
+                )
+            })
+            return False
 
     def _get_image_uid_gids(self, image, tag):
         """Obtain environment image UID and GIDs.
