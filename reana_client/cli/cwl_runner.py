@@ -86,7 +86,7 @@ def upload_files(files, basedir, workflow_id, access_token):
         if os.path.isdir(abs_file_path):
             for root, dirs, files in os.walk(abs_file_path, topdown=False):
                 for next_path in files + dirs:
-                    location = os.path.join(root, next_path).replace(basedir + "/", "")
+                    location = os.path.join(root, next_path).replace("/" + basedir, "")
                     upload_files(
                         [{"location": location}],
                         basedir,
