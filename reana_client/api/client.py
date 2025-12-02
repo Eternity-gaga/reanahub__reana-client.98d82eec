@@ -901,7 +901,7 @@ def get_workflow_disk_usage(workflow, parameters, access_token):
         (response, http_response) = current_rs_api_client.api.get_workflow_disk_usage(
             workflow_id_or_name=workflow,
             parameters=parameters,
-            access_token=access_token,
+            access_token=access_token
         ).result()
         if http_response.status_code == 200:
             return response
