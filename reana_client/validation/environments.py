@@ -283,7 +283,7 @@ class EnvironmentValidatorBase:
         else:
             # If not tag was set, use `latest` (default) to verify.
             tag = tag or "latest"
-            tag_exists = any(
+            tag_exists = all(
                 tag_dict["name"] == tag for tag_dict in response.json()[0].get("tags")
             )
             if tag_exists:
