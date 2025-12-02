@@ -94,4 +94,3 @@ def cli(obj, ctx, loglevel):
         stream=sys.stderr,
         level=loglevel,
     )
-    ctx.obj = obj or Config()
