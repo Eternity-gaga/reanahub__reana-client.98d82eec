@@ -289,31 +289,6 @@ def start_workflow(workflow, access_token, parameters):
     :param parameters: dict of workflow parameters to override the original
         ones (after workflow creation).
     """
-    try:
-        (response, http_response) = current_rs_api_client.api.start_workflow(
-            workflow_id_or_name=workflow,
-            access_token=access_token,
-            parameters=parameters,
-        ).result()
-        if http_response.status_code == 200:
-            return response
-        else:
-            raise Exception(
-                "Expected status code 200 but replied with "
-                "{status_code}".format(status_code=http_response.status_code)
-            )
-
-    except HTTPError as e:
-        logging.debug(
-            "Workflow run could not be started: "
-            "\nStatus: {}\nReason: {}\n"
-            "Message: {}".format(
-                e.response.status_code, e.response.reason, e.response.json()["message"]
-            )
-        )
-        raise Exception(e.response.json()["message"])
-    except Exception as e:
-        raise e
 
 
 def upload_file(workflow, file_, file_name, access_token):
