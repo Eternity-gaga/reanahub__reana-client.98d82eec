@@ -29,18 +29,8 @@ from reana_client.version import __version__
 
 def findfiles(wo, fn=None):
     """Return a list CWL workflow files."""
-    if fn is None:
-        fn = []
     if isinstance(wo, dict):
-        if wo.get("class") == "File":
-            fn.append(wo)
-            findfiles(wo.get("secondaryFiles"), fn)
-        elif wo.get("class") == "Directory":
-            fn.append(wo)
-            findfiles(wo.get("secondaryFiles"), fn)
-        else:
-            for w in wo.values():
-                findfiles(w, fn)
+        pass
     elif isinstance(wo, list):
         for w in wo:
             findfiles(w, fn)
